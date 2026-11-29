@@ -1,7 +1,10 @@
 import { createLiveApi, liveSettings } from './hamdi-live.mjs';
 
 const MAX_BODY_BYTES = 2048;
-const COOLDOWN_MS = 15000;
+const WAIT_MS = 180000;
+const MAX_WAITING = 200;
+const MAX_PER_IP = 10;
+const RETRY_MS = 5000;
 // The provider request has a 12-second timeout. A longer durable lease also
 // recovers a claim left behind by a terminated Worker without rapid retries.
 const PENDING_STALE_MS = 30000;
@@ -30,7 +33,7 @@ function json(value, status = 200) {
 function settingsFor(env) {
   const settings = liveSettings(env);
   // Durable counters are integers even when a dashboard value contains decimals.
-  return { ...settings, daily: Math.min(20, Math.max(1, Math.floor(settings.daily))) };
+  return { ...settings, daily: Math.min(10000, Math.max(1, Math.floor(settings.daily))), concurrent: Math.min(5, Math.max(1, Math.floor(Number(env.VOICE_CONCURRENT) || 5))) };
 }
 
 function validServerConfig(settings) {
@@ -48,7 +51,7 @@ function statusResponse(settings, guardReady = true) {
 
 function isVoiceRoute(url, method) {
   return (url.pathname === '/api/status' && method === 'GET')
-    || (url.pathname === '/api/live-token' && method === 'POST');
+    || (['/api/live-token','/api/live-release'].includes(url.pathname) && method === 'POST');
 }
 
 // The public Worker forwards the original URL and headers. The Durable Object
@@ -106,11 +109,20 @@ async function boundedJson(request) {
 function quotaState(raw, now) {
   const day = new Date(now).toISOString().slice(0, 10);
   const used = raw?.day === day && Number.isSafeInteger(raw.used) && raw.used >= 0 ? raw.used : 0;
-  const lastAttempt = Number.isFinite(raw?.lastAttempt) ? raw.lastAttempt : null;
-  const lease = raw?.pending;
-  const pending = typeof lease?.id === 'string' && Number.isFinite(lease.at)
-    && now - lease.at < PENDING_STALE_MS ? { id: lease.id, at: lease.at } : null;
-  return { day, used, lastAttempt, pending };
+  const entries = Array.isArray(raw?.entries) ? raw.entries.filter(e =>
+    typeof e?.id === 'string' && typeof e.owner === 'string' && ['waiting','pending','active'].includes(e.stage) && Number.isFinite(e.expires) && e.expires > now
+  ) : [];
+  // Respect a pending admission left behind by the previous version until it expires.
+  const legacy = raw?.pending;
+  if (typeof legacy?.id === 'string' && Number.isFinite(legacy.at) && now-legacy.at<PENDING_STALE_MS && !entries.some(e=>e.id===legacy.id)) {
+    entries.unshift({id:legacy.id,owner:'legacy',stage:'pending',expires:legacy.at+PENDING_STALE_MS});
+  }
+  return {day,used,entries,backoffUntil:Number.isFinite(raw?.backoffUntil)&&raw.backoffUntil>now?raw.backoffUntil:0};
+}
+const validTicket = id => typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
+async function ownerKey(request,secret){
+  const input=new TextEncoder().encode(secret+'|'+(request.headers.get('cf-connecting-ip')||'unknown'));
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',input)),b=>b.toString(16).padStart(2,'0')).join('');
 }
 
 export class VoiceSessionGuard {
@@ -123,35 +135,59 @@ export class VoiceSessionGuard {
     this.uuid = dependencies.uuid || (() => crypto.randomUUID());
   }
 
-  async claim(settings) {
+  async claim(settings, ticket, owner) {
     const now = this.now();
-    const id = this.uuid();
     return this.ctx.storage.transaction(async storage => {
       const state = quotaState(await storage.get(STORAGE_KEY), now);
-      if (state.pending || state.used >= settings.daily
-        || (state.lastAttempt !== null && now - state.lastAttempt < COOLDOWN_MS)) {
-        await storage.put(STORAGE_KEY, state);
-        return null;
+      const save = async result => { await storage.put(STORAGE_KEY,state); return result; };
+      let entry;
+      if (ticket) {
+        entry = state.entries.find(e=>e.id===ticket);
+        if (!entry || entry.owner!==owner) return save({error:'queue-expired',status:410});
+        if (entry.stage!=='waiting') return save({error:'queue-ticket-used',status:409});
       }
-      state.pending = { id, at: now };
-      state.lastAttempt = now;
-      await storage.put(STORAGE_KEY, state);
-      return id;
+      if (state.used>=settings.daily) {
+        if(entry)state.entries=state.entries.filter(e=>e.id!==entry.id);
+        return save({error:'pilot-limit',status:429});
+      }
+      if (!entry) {
+        if (state.entries.filter(e=>e.owner===owner).length>=MAX_PER_IP) return save({error:'pilot-limit',status:429});
+        if (state.entries.filter(e=>e.stage==='waiting').length>=MAX_WAITING) return save({error:'queue-full',status:503});
+        entry={id:this.uuid(),owner,stage:'waiting',expires:now+WAIT_MS};
+        state.entries.push(entry);
+      }
+      const waiting=state.entries.filter(e=>e.stage==='waiting');
+      const inflight=state.entries.filter(e=>e.stage==='pending').length;
+      const occupied=state.entries.length-waiting.length;
+      if(waiting[0]!==entry||occupied>=settings.concurrent||state.used+inflight>=settings.daily||state.backoffUntil>now){
+        return save({queued:true,ticket:entry.id,position:waiting.indexOf(entry)+1,retryAfterMs:RETRY_MS});
+      }
+      entry.stage='pending';entry.expires=now+PENDING_STALE_MS;
+      return save({id:entry.id});
     });
   }
 
-  async finish(id, successful, settings) {
-    const now = this.now();
-    return this.ctx.storage.transaction(async storage => {
-      const state = quotaState(await storage.get(STORAGE_KEY), now);
-      // A delayed result must never release a replacement claim or deliver a
-      // token after its own lease expired. Only delivered successes count.
-      if (state.pending?.id !== id) return false;
-      state.pending = null;
-      const accepted = successful && state.used < settings.daily;
-      if (accepted) state.used++;
-      await storage.put(STORAGE_KEY, state);
+  async finish(id, successful, settings, providerQuota=false) {
+    const now=this.now();
+    return this.ctx.storage.transaction(async storage=>{
+      const state=quotaState(await storage.get(STORAGE_KEY),now);
+      const entry=state.entries.find(e=>e.id===id&&e.stage==='pending');
+      if(!entry)return false;
+      const accepted=successful&&state.used<settings.daily;
+      if(accepted){state.used++;entry.stage='active';entry.expires=now+(settings.seconds+65)*1000;}
+      else state.entries=state.entries.filter(e=>e.id!==id);
+      if(providerQuota)state.backoffUntil=now+30000;
+      await storage.put(STORAGE_KEY,state);
       return accepted;
+    });
+  }
+
+  async release(id) {
+    const now=this.now();
+    return this.ctx.storage.transaction(async storage=>{
+      const state=quotaState(await storage.get(STORAGE_KEY),now);
+      state.entries=state.entries.filter(e=>e.id!==id);
+      await storage.put(STORAGE_KEY,state);
     });
   }
 
@@ -172,18 +208,26 @@ export class VoiceSessionGuard {
     const parsed = await boundedJson(request);
     if (parsed.error) return json({ error: parsed.error }, parsed.status);
     const body = parsed.body;
+    if(url.pathname==='/api/live-release'){
+      if(!body||!validTicket(body.ticket)||Object.keys(body).length!==1)return json({error:'invalid-ticket'},400);
+      try{await this.release(body.ticket);return json({ok:true});}
+      catch{return json({error:'voice-temporarily-unavailable'},503);}
+    }
     if (!body || typeof body !== 'object' || Array.isArray(body)
       || body.adult !== true || body.consent !== true || !['ar', 'tr'].includes(body.language)) {
       return json({ error: 'consent-required' }, 400);
     }
-    if (Object.keys(body).some(key => !['adult', 'consent', 'language'].includes(key))) {
+    if (Object.keys(body).some(key => !['adult', 'consent', 'language','ticket'].includes(key))) {
       return json({ error: 'unexpected-fields' }, 400);
     }
 
-    let claimId;
-    try { claimId = await this.claim(settings); }
+    if(body.ticket!==undefined&&!validTicket(body.ticket))return json({error:'invalid-ticket'},400);
+    let claim;
+    try { claim = await this.claim(settings,body.ticket,await ownerKey(request,settings.key)); }
     catch { return json({ error: 'voice-temporarily-unavailable' }, 503); }
-    if (!claimId) return json({ error: 'pilot-limit' }, 429);
+    if(claim.error)return json({error:claim.error},claim.status);
+    if(claim.queued)return json(claim,202);
+    const claimId=claim.id;
 
     let result;
     try {
@@ -191,7 +235,7 @@ export class VoiceSessionGuard {
       headers.delete('content-length');
       headers.set('content-type', 'application/json');
       const validated = new Request(request.url, {
-        method: 'POST', headers, body: JSON.stringify(body), signal: request.signal,
+        method: 'POST', headers, body: JSON.stringify({adult:true,consent:true,language:body.language}), signal: request.signal,
       });
       // A new handler for each request leaves the persistent global quota solely
       // in durable storage, rather than a Worker isolate's process memory.
@@ -211,13 +255,13 @@ export class VoiceSessionGuard {
     }
 
     try {
-      const accepted = await this.finish(claimId, Boolean(result.token), settings);
+      const accepted = await this.finish(claimId, Boolean(result.token), settings, result.error==='provider-quota');
       if (result.token && !accepted) return json({ error: 'voice-session-expired' }, 503);
     } catch {
       return json({ error: 'voice-temporarily-unavailable' }, 503);
     }
     return result.token
-      ? json({ token: result.token, model: `models/${settings.model}`, version: settings.version, maxSeconds: settings.seconds })
+      ? json({ token: result.token, model: `models/${settings.model}`, version: settings.version, maxSeconds: settings.seconds, ticket:claimId })
       : json({ error: result.error }, result.status);
   }
 }

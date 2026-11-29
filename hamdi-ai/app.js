@@ -56,6 +56,7 @@ function pcmSamples(bytes) {
 function failureState(error) {
   if (error.name === 'NotAllowedError') return 'permission';
   if (['pilot-limit', 'provider-quota'].includes(error.message)) return 'quota';
+  if (['queue-full','queue-expired','queue-ticket-used'].includes(error.message)) return 'queue-unavailable';
   if (error.message === 'connection-timeout') return 'provider-network';
   return ['unsupported', 'activation-required', 'provider-auth', 'provider-model', 'provider-network'].includes(error.message) ? error.message : 'unavailable';
 }
@@ -85,7 +86,7 @@ class CustomerVoice {
   async start(language, { microphone = true } = {}) {
     this.stop(false);
     const run = ++this.run;
-    this.active = true; this.muted = false;
+    this.active = true; this.muted = false; this.ticketAbort = new AbortController();
     this.outputOnly = !microphone; this.outputTurnComplete = false; this.playedAudio = false;
     this.introPending = microphone; this.introCompleted = false;
     try {
@@ -112,13 +113,14 @@ class CustomerVoice {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
         if (run !== this.run) { stream.getTracks().forEach(track => track.stop()); return; }
         this.stream = stream;
+        stream.getAudioTracks().forEach(track=>{track.enabled=false;});
       }
       if (!(await activated) && this.audio?.state !== 'running' && !(await activateVoiceAudio(this.audio, 6000))) throw new Error('activation-required');
       if (run !== this.run) return;
-      const response = await fetch('/api/live-token', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ language, adult: true, consent: true }) }).catch(() => { throw new Error('provider-network'); });
-      const config = await response.json();
-      if (!response.ok) throw new Error(config.error || 'unavailable');
+      const config = await this.requestTicket(language, run, this.ticketAbort.signal);
       if (run !== this.run) return;
+      this.onState('connecting');
+      this.stream?.getAudioTracks().forEach(track=>{track.enabled=!this.muted;});
       if (typeof config.token !== 'string' || !config.token.startsWith('auth_tokens/') || !['v1alpha', 'v1beta'].includes(config.version)) throw new Error('unavailable');
       const socket = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${config.version}.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(config.token)}`);
       this.socket = socket;
@@ -166,7 +168,7 @@ class CustomerVoice {
           } catch { /* Ignore malformed provider messages; never log audio or token data. */ }
         });
         socket.addEventListener('error', () => { clearTimeout(timer); reject(new Error('provider-network')); if (run === this.run) { this.stop(false); this.onState('provider-network'); } });
-        socket.addEventListener('close', event => { clearTimeout(timer); reject(new Error('unavailable')); if (run === this.run) { this.stop(false); this.onState(event.code === 1000 ? 'ended' : event.code === 1006 ? 'provider-network' : 'unavailable'); } });
+        socket.addEventListener('close', event => { clearTimeout(timer); const quota=/quota|resource.exhausted|rate.limit/i.test(event.reason||''); reject(new Error(quota?'provider-quota':'unavailable')); if (run === this.run) { this.stop(false); this.onState(quota?'quota':event.code === 1000 ? 'ended' : event.code === 1006 ? 'provider-network' : 'unavailable'); } });
       });
       if (run !== this.run) return;
       if (microphone) {
@@ -198,6 +200,33 @@ class CustomerVoice {
       this.stop(false);
       this.onState(failureState(error));
     }
+  }
+  async requestTicket(language,run,signal) {
+    const deadline=Date.now()+180000;
+    let ticket;
+    for(;;){
+      if(run!==this.run||signal.aborted)throw Error('cancelled');
+      if(Date.now()>=deadline)throw Error('queue-expired');
+      const response=await fetch('/api/live-token',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({language,adult:true,consent:true,...(ticket?{ticket}:{})}),signal}).catch(()=>{throw Error('provider-network');});
+      const config=await response.json();
+      if(typeof config.ticket==='string')ticket=config.ticket;
+      if(run!==this.run||signal.aborted){if(ticket)this.releaseTicket(ticket);throw Error('cancelled');}
+      if(ticket)this.ticket=ticket;
+      if(!response.ok)throw Error(config.error||'unavailable');
+      if(!config.queued)return config;
+      if(!ticket)throw Error('unavailable');
+      this.onState('queued',Math.max(1,Number(config.position)||1));
+      await new Promise((resolve,reject)=>{
+        if(signal.aborted){reject(Error('cancelled'));return;}
+        const abort=()=>{clearTimeout(timer);reject(Error('cancelled'));};
+        const timer=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve();},Math.max(5000,Math.min(8000,Number(config.retryAfterMs)||5000))+Math.floor(Math.random()*800));
+        signal.addEventListener('abort',abort,{once:true});
+      });
+    }
+  }
+  releaseTicket(ticket) {
+    if(!ticket)return;
+    void fetch('/api/live-release',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ticket}),keepalive:true}).catch(()=>{});
   }
   play(inline) {
     if (!this.audio || this.audio.state === 'closed') return;
@@ -234,7 +263,7 @@ class CustomerVoice {
   }
   clearPlayback() { for (const player of this.players) { player.onended = null; try { player.stop(); } catch {} player.disconnect(); } this.players.clear(); this.nextAudio = 0; }
   mute() {
-    if (!this.active || !this.stream) return;
+    if (!this.active || !this.stream || !this.socket || this.socket.readyState!==WebSocket.OPEN) return;
     this.muted = !this.muted;
     this.stream?.getAudioTracks().forEach(track => { track.enabled = !this.muted; });
     if (this.muted && this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
@@ -242,8 +271,9 @@ class CustomerVoice {
     return this.muted;
   }
   stop(reason = 'ended') {
-    this.run++; this.active = false; this.introPending = false; clearTimeout(this.limit); clearTimeout(this.introReleaseTimer); this.clearPlayback();
+    this.run++; this.active = false; this.introPending = false; this.ticketAbort?.abort(); this.ticketAbort=null; const ticket=this.ticket;this.ticket=null; clearTimeout(this.limit); clearTimeout(this.introReleaseTimer); this.clearPlayback();
     if (this.socket) { try { this.socket.close(); } catch {} this.socket = null; }
+    this.releaseTicket(ticket);
     this.stream?.getTracks().forEach(track => track.stop()); this.stream = null;
     this.source?.disconnect(); this.microphone?.disconnect(); this.silence?.disconnect();
     this.source = null; this.microphone = null; this.silence = null;
@@ -1251,9 +1281,11 @@ let automaticVoice, pageClosing = false;
 const text = key => copy[language][key];
 const show = dialog => { if (!dialog.open) { if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', ''); } };
 const hide = dialog => { if (dialog.close) dialog.close(); else dialog.removeAttribute('open'); };
-function setVoiceState(state) {
+Object.assign(copy.ar,{queued:'نور مشغولة حالياً. دورك في الانتظار:', 'queue-unavailable':'طابور المحادثات ممتلئ أو انتهت مدة الانتظار. يمكنك المحاولة لاحقاً أو طلب موعد.'});
+Object.assign(copy.tr,{queued:'Nur şu anda meşgul. Sıranız:', 'queue-unavailable':'Görüşme sırası dolu veya bekleme süresi sona erdi. Daha sonra deneyebilir ya da randevu talep edebilirsin.'});
+function setVoiceState(state,detail) {
   lastVoiceState = state;
-  const active = ['connecting', 'listening', 'speaking', 'muted'].includes(state);
+  const active = ['connecting', 'queued', 'listening', 'speaking', 'muted'].includes(state);
   if (consultation) {
     const orb = $('#orb-scene');
     orb.setAttribute('aria-hidden', 'false');
@@ -1276,6 +1308,8 @@ function setVoiceState(state) {
   const displayState = consentMode === 'playback' ? ({ listening:'test-waiting', speaking:'test-speaking' }[state] || state) : state;
   $('#voice-status').textContent = text(displayState === 'unavailable' ? 'voiceError' : displayState) || text(configured ? 'voiceReady' : 'voiceOffline');
   if (consultation && !state && configured) $('#voice-status').textContent = text(automaticConversation ? 'automaticConnecting' : 'automaticReady');
+  if(state==='queued') $('#voice-status').textContent=text('queued')+' '+detail;
+  $('#mute-voice').disabled=state==='queued'||state==='connecting';
   $('#mute-voice').textContent = text(state === 'muted' ? 'unmute' : 'mute');
   if (!active) { transcriptText = ''; $('#transcript').textContent = ''; $('#transcript').hidden = true; }
 }

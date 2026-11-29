@@ -63,7 +63,8 @@
     "GEMINI_MODEL": "gemini-3.8-live",
     "GEMINI_API_VERSION": "v1alpha",
     "VOICE_SESSION_SECONDS": "120",
-    "VOICE_SESSIONS_PER_DAY": "20",
+    "VOICE_SESSIONS_PER_DAY": "10000",
+    "VOICE_CONCURRENT": "5",
     "ORDER_ENABLED": "true",
     "ORDER_MAIL_PROVIDER": "web3forms",
     "ORDER_MAIL_ACTIVE": "true"

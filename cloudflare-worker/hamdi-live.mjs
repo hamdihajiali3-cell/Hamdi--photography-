@@ -5,7 +5,7 @@ export function liveSettings(env = process.env) {
     enabled: env.LIVE_ENABLED === 'true' && env.GEMINI_FREE_TIER_CONFIRMED === 'true', key: env.GEMINI_API_KEY || '',
     model: env.GEMINI_MODEL || 'gemini-3.8-live', version: env.GEMINI_API_VERSION || 'v1alpha',
     seconds: Math.min(180, Math.max(30, Number(env.VOICE_SESSION_SECONDS) || 120)),
-    daily: Math.min(20, Math.max(1, Number(env.VOICE_SESSIONS_PER_DAY) || 10)),
+    daily: Math.min(10000, Math.max(1, Math.floor(Number(env.VOICE_SESSIONS_PER_DAY) || 10000))),
     orders: env.ORDER_ENABLED === 'true' && (env.ORDER_MAIL_SECRET || '').length >= 32 && Object.values(orderDeliveryChannels(env)).some(Boolean),
   };
 }
