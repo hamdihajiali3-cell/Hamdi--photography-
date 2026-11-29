@@ -274,7 +274,7 @@ async function routeRequest(request, env, ctx) {
 
     if (url.pathname.startsWith('/api/order/')) return handleOrderRequest(request, env, ctx);
 
-    if (url.pathname === "/api/status" || url.pathname === "/api/live-token") {
+    if (url.pathname === "/api/status" || url.pathname === "/api/live-token" || url.pathname === "/api/live-release") {
       return handleVoiceRequest(request, env);
     }
 
