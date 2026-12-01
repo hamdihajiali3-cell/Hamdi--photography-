@@ -164,7 +164,7 @@ html:root body {
 .studio-site-background::before {
   background:
     linear-gradient(152deg, #03170f18, #03170f43 55%, #03170f6b),
-    url('./hamdi-assets/studio-site-background.jpg') center / contain no-repeat;
+    url('./hamdi-assets/studio-site-background.jpg') left center / cover no-repeat;
 
 }
 .studio-site-background::after {
