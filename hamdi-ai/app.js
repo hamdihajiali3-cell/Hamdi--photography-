@@ -1193,7 +1193,7 @@ const embedded = pageOptions.get('embed') === '1' && window.parent !== window
     'https://hamdi--photography.hamdihajiali3.workers.dev',
     'https://hamdiphoto.com.tr',
     'https://www.hamdiphoto.com.tr',
-  ].includes(embeddedParent) || (embeddedParent === location.origin && location.hostname === 'nur-female-preview-hamdi--photography.hamdihajiali3.workers.dev'));
+  ].includes(embeddedParent) || (embeddedParent === location.origin && ['localhost','127.0.0.1','nur-female-preview-hamdi--photography.hamdihajiali3.workers.dev'].includes(location.hostname)));
 const requestedService = pageOptions.get('bookingService');
 const bookingService = embedded && Object.hasOwn(SERVICES, requestedService) ? requestedService : '';
 const bookingPrewarm = embedded && pageOptions.get('presentation') === 'inline' && pageOptions.get('prewarm') === '1';
