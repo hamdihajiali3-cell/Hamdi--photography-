@@ -963,3 +963,16 @@ html[data-nur-hologram] .tau-projection .tau-projection-art {
   }
   html[data-nur-hologram] .tau-projection .tau-projection-art { scale: 1.08; }
 }
+
+html[data-nur-hologram] .tau-projection::before {
+  transform-origin: 50% 3%;
+  animation: nur-projection-light 5.6s ease-in-out infinite;
+}
+@keyframes nur-projection-light {
+  0%, 100% { opacity: .58; transform: scaleX(.91); }
+  44% { opacity: .96; transform: scaleX(1.07); }
+  67% { opacity: .78; transform: scaleX(1.015); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-nur-hologram] .tau-projection::before { animation: none; }
+}
