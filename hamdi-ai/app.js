@@ -1,4 +1,7 @@
 import { attachNurMouth } from './nur-mouth.mjs?v=portrait-v2';
+const waveTrial = new URLSearchParams(location.search).get('nur') === 'waves';
+if (waveTrial) document.documentElement.dataset.nurWaves = 'true';
+
 import { mountTurkishDateTime } from '../booking-date-time.mjs?v=turkish-schedule-20261116';
 import { AutomaticVoice, activateVoiceAudio } from './automatic-voice.mjs?v=automatic-20261118';
 
@@ -82,6 +85,29 @@ function confirmsBooking(text, language) {
     && /^(?:(?:طيب|تمام|اي|نعم|اوكي) )?(?:(?:بدي|بدي اني|اريد|حابب|حابة) (?:احجز|احجزها|احجزلي|اطلب موعد)|احجزلي|احجز لي|افتح طلب الموعد)(?: |$)/u.test(words);
 }
 
+
+function attachWaveResponse(audio, output) {
+  const wave = document.querySelector('.nur-live-waves');
+  if (!wave || !audio.createAnalyser || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const analyser = audio.createAnalyser();
+  const samples = new Float32Array(analyser.fftSize);
+  let frame;
+  let level = 0;
+  output.connect(analyser);
+  function tick() {
+    analyser.getFloatTimeDomainData(samples);
+    const rms = Math.sqrt(samples.reduce((sum,value) => sum+value*value, 0) / samples.length);
+    level += (Math.min(1,rms*10)-level)*.33;
+    wave.style.setProperty('--nur-wave-level', String(.85+level*1.6));
+    frame = requestAnimationFrame(tick);
+  }
+  frame = requestAnimationFrame(tick);
+  return () => {
+    cancelAnimationFrame(frame);
+    output.disconnect(analyser);
+    wave.style.removeProperty('--nur-wave-level');
+  };
+}
 class CustomerVoice {
   constructor({ onState, onTranscript, onOrder, matchService }) { this.onState = onState; this.onTranscript = onTranscript; this.onOrder = onOrder; this.matchService = matchService; this.run = 0; this.players = new Set(); this.muted = false; }
   async start(language, { microphone = true } = {}) {
@@ -109,7 +135,7 @@ class CustomerVoice {
       this.voiceLimiter.release.value = 0.16;
       this.voiceOutput.connect(this.voiceLimiter);
       this.voiceLimiter.connect(this.audio.destination);
-      this.detachMouth = attachNurMouth(this.audio, this.voiceLimiter);
+      this.detachMouth = waveTrial ? attachWaveResponse(this.audio, this.voiceLimiter) : attachNurMouth(this.audio, this.voiceLimiter);
       const activated = activateVoiceAudio(this.audio);
       if (microphone) {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });

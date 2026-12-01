@@ -17,7 +17,7 @@ function staticChecks() {
   for (const nurPage of ['hamdi-ai/index.html', 'hamdi-ai/assistant.html', 'hamdi-ai/booking.html']) {
     const html = fs.readFileSync(nurPage, 'utf8');
     assert(!html.includes('ملاحظة صاحب المعاينة'), 'No preview owner note in ' + nurPage);
-    const expectedApp = nurPage.endsWith('/assistant.html') ? 'app.js?v=nur-hologram-mouth-v2' : 'app.js?v=nur-queue-20261129';
+    const expectedApp = nurPage.endsWith('/assistant.html') ? 'app.js?v=nur-waves-trial-v1' : 'app.js?v=nur-queue-20261129';
     assert(html.includes(expectedApp), 'Nur copy cache-buster is updated: ' + nurPage);
   }
   for (const prefix of ['', 'tr/']) {
@@ -35,7 +35,7 @@ function staticChecks() {
     assert(page.includes(prefix ? '../hamdi-crystal-compact-interior.css?' : 'href="hamdi-crystal-compact-interior.css?'), 'Compact inner glass skin is linked: ' + prefix);
     assert(page.includes(prefix ? '../hamdi-booking-glass.css?' : 'href="hamdi-booking-glass.css?'), 'Animated booking panel skin linked: ' + prefix);
     assert(page.includes(prefix ? '../hamdi-booking-small-glass.css?' : 'href="hamdi-booking-small-glass.css?'), 'Compact transparent booking panel linked: ' + prefix);
-    assert(page.includes('hamdi-inline/site-assistant.mjs?v=same-origin-nur-audio-20261123-1'), 'Zero-wait booking script is linked: ' + prefix);
+    assert(page.includes('hamdi-inline/site-assistant.mjs?v=same-origin-nur-waves-v1'), 'Zero-wait booking script is linked: ' + prefix);
     assert(!page.includes('hamdi-booking-portal.css?'), 'Black-hole animation removed: ' + prefix);
     assert(page.includes('booking-glass-brand') && page.includes('id="direct-booking-frame"'), 'Booking brand and original iframe retained');
     assert(page.includes('id="hamdi-ai-dialog"') && page.includes('id="direct-booking"'), 'Both dialogs retained');

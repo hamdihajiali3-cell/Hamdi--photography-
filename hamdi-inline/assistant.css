@@ -232,3 +232,8 @@ html.hamdi-booking-open{overflow:hidden}
     animation:none!important;
   }
 }
+
+#hamdi-ai-dialog[data-nur-waves="true"]::backdrop {
+  background: #020f0de0 !important;
+  backdrop-filter: blur(8px) !important;
+}
