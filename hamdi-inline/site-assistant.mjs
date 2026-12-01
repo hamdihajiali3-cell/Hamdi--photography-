@@ -112,8 +112,9 @@ if (typeof document !== 'undefined') {
     source.searchParams.set('lang', language());
     source.searchParams.set('parentOrigin', location.origin);
     source.searchParams.set('languageNavigation', 'parent');
-    if (new URLSearchParams(location.search).get('nur') === 'waves') {
-      source.searchParams.set('nur', 'waves');
+    const trialDesign = new URLSearchParams(location.search).get('nur');
+    if (trialDesign === 'waves' || trialDesign === 'arcs') {
+      source.searchParams.set('nur', trialDesign);
       dialog.dataset.nurWaves = 'true';
     }
     source.searchParams.set('build', 'nur-glass-motion-no-ring-20261122');

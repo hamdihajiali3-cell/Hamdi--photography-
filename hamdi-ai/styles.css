@@ -999,3 +999,36 @@ html[data-nur-waves][data-voice-state=listening] .nur-live-waves path+path { ani
 @media(prefers-reduced-motion:reduce) {
   html[data-nur-waves] .nur-live-waves path { animation:none!important;transform:none!important; }
 }
+
+html[data-nur-waves="arcs"] .nur-live-waves {
+  width:min(77vw,450px);
+  position:relative;
+  min-height:clamp(140px,31vh,285px);
+  align-content:start;
+  background:none;
+}
+html[data-nur-waves="arcs"] .nur-live-waves svg { visibility:hidden; }
+html[data-nur-waves="arcs"] .nur-live-waves::before,
+html[data-nur-waves="arcs"] .nur-live-waves::after {
+  content:""; position:absolute; inset:24% 16% 0;
+}
+html[data-nur-waves="arcs"] .nur-live-waves::before {
+  border:1px solid transparent;
+  border-inline-color:#f4cf91;
+  border-radius:50%;
+  mask-image:linear-gradient(transparent 0%, #000 33% 67%, transparent 100%);
+  filter:drop-shadow(0 0 6px #e7a757);
+}
+html[data-nur-waves="arcs"] .nur-live-waves::after {
+  background:radial-gradient(ellipse at center,#99f2c2a6 0%,#47b98950 22%,transparent 67%);
+  transform:scale(.82);
+  opacity:.62;
+}
+html[data-nur-waves="arcs"][data-voice-state=listening] .nur-live-waves::after { opacity:.78; }
+html[data-nur-waves="arcs"][data-voice-state=speaking] .nur-live-waves::after {
+  transform:scale(var(--nur-wave-level,1));
+  opacity:1;
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-nur-waves="arcs"][data-voice-state=speaking] .nur-live-waves::after{transform:none}
+}

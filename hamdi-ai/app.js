@@ -1,6 +1,7 @@
 import { attachNurMouth } from './nur-mouth.mjs?v=portrait-v2';
-const waveTrial = new URLSearchParams(location.search).get('nur') === 'waves';
-if (waveTrial) document.documentElement.dataset.nurWaves = 'true';
+const trialDesign = new URLSearchParams(location.search).get('nur');
+const waveTrial = trialDesign === 'waves' || trialDesign === 'arcs';
+if (waveTrial) document.documentElement.dataset.nurWaves = trialDesign;
 
 import { mountTurkishDateTime } from '../booking-date-time.mjs?v=turkish-schedule-20261116';
 import { AutomaticVoice, activateVoiceAudio } from './automatic-voice.mjs?v=automatic-20261118';
