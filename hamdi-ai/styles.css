@@ -926,3 +926,20 @@ html[data-nur-hologram] .tau-projection .tau-projection-art {
   object-fit: contain;
 }
 html[data-nur-hologram] .tau-projection-art[hidden] { display: none !important; }
+
+html[data-nur-hologram] .nur-voice-indicator {
+  display: none !important;
+}
+
+html[data-nur-hologram] .voice-card :is(#voice-status, #transcript) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 0 !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0 !important;
+}
