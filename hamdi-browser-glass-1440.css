@@ -142,3 +142,11 @@ html[data-glass-theme="soft"] footer{
 @media(prefers-reduced-transparency:reduce){
   header,.studio,.services .card{backdrop-filter:none!important}
 }
+
+/* Studio backdrop for the main Arabic and Turkish site pages. */
+html:root body {
+  background:
+    linear-gradient(152deg, #03170f26, #03170f57 55%, #03170f87),
+    #061c15 url('./hamdi-assets/studio-site-background.jpg') center / cover no-repeat fixed !important;
+  background-attachment: fixed !important;
+}
