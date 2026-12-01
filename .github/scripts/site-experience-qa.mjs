@@ -63,22 +63,7 @@ async function run() {
         try {
           const response = await page.goto(origin + locale, { waitUntil: 'domcontentloaded', timeout: 30000 });
           assert.equal(response.status(), 200, 'HTTP 200 expected');
-          // The localized welcome must cover the viewport on phones and desktops.
-          const welcome = page.locator('#hamdi-entry');
-          await page.waitForFunction(() => document.getElementById('hamdi-entry')?.open, undefined, { timeout: 3000 });
-          const welcomeBounds = await welcome.evaluate(el => {
-            const rect = el.getBoundingClientRect();
-            return { left:rect.left, top:rect.top, right:rect.right, bottom:rect.bottom,
-              vw:window.innerWidth, vh:window.innerHeight };
-          });
-          assert(Math.abs(welcomeBounds.left) < 3 && Math.abs(welcomeBounds.top) < 3
-            && welcomeBounds.right >= welcomeBounds.vw - 3
-            && welcomeBounds.bottom >= welcomeBounds.vh - 3, 'Welcome covers full viewport');
-          const greetingText = await welcome.locator('.hamdi-entry-greeting').innerText();
-          assert(greetingText.includes(lang === 'tr' ? 'hoş geldiniz' : 'أهلًا وسهلًا'),
-            'Welcome greeting matches page language');
-          await page.waitForFunction(() => !document.getElementById('hamdi-entry')?.open, undefined, { timeout: 10000 });
-          await page.waitForTimeout(250); // let modules initialize
+          assert.equal(await page.locator('#hamdi-entry').count(), 0, 'Homepage opens directly');
           assert.equal(await page.locator('html').getAttribute('lang'), lang, 'Correct language');
           assert.equal(await page.locator('.cards .card').count(), 5, 'All five service cards present');
           assert.equal(await page.locator('.hero-actions a').count(), 2, 'Both hero actions present');
@@ -333,18 +318,14 @@ async function run() {
           await page.locator('.lang a[data-lang="' + otherLang + '"]').click();
           await page.waitForURL(url => url.pathname === otherPath, { timeout: 9000 });
           await page.waitForLoadState('domcontentloaded');
-          await page.waitForFunction(() => document.getElementById('hamdi-entry')?.open, undefined, { timeout: 3500 });
-          const switchedGreeting = await page.locator('#hamdi-entry .hamdi-entry-greeting').innerText();
-          assert(switchedGreeting.includes(otherLang === 'tr' ? 'hoş geldiniz' : 'أهلًا وسهلًا'), 'Switched-page welcome uses selected language');
-          await page.waitForFunction(() => !document.getElementById('hamdi-entry')?.open, undefined, { timeout: 10000 });
+          assert.equal(await page.locator('#hamdi-entry').count(), 0, 'Language switch opens directly');
           assert.equal(await page.locator('html').getAttribute('lang'), otherLang, 'Language switch to ' + otherLang);
           const otherHero = await page.locator('#hero-title').innerText();
           assert(otherHero.includes(otherLang === 'tr' ? 'Net çekim' : 'تصوير واضح'), 'Hero translated after switching to ' + otherLang);
           await page.locator('.lang a[data-lang="' + lang + '"]').click();
           await page.waitForURL(url => url.pathname === (lang === 'tr' ? '/tr/' : '/'), { timeout: 9000 });
           await page.waitForLoadState('domcontentloaded');
-          await page.waitForFunction(() => document.getElementById('hamdi-entry')?.open, undefined, { timeout: 3500 });
-          await page.waitForFunction(() => !document.getElementById('hamdi-entry')?.open, undefined, { timeout: 10000 });
+          assert.equal(await page.locator('#hamdi-entry').count(), 0, 'Language switch opens directly');
           assert.equal(await page.locator('html').getAttribute('lang'), lang, 'Language switch back to ' + lang);
           console.log('PASS language-switch', lang, label, 'round trip AR/TR');
           assert.deepEqual(pageErrors, [], 'No uncaught JS errors at ' + lang + ' ' + label);
