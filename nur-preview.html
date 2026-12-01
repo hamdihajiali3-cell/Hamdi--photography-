@@ -2,43 +2,40 @@
 <html lang="ar" dir="rtl" data-nur-appearance="female" data-floating-nur="true" data-voice-state="ready">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نور — تجربة الشكل فقط</title><link rel="stylesheet" href="./hamdi-ai/styles.css?v=nur-female-preview-20261201"><style>
 html,body{height:100%;margin:0;overflow:hidden!important}body{background:#0b0c10!important}.back{position:fixed;inset:0;width:100%;height:100%;border:0;pointer-events:none}.stage{position:fixed;inset:0;background:#0b0a0b35;display:grid;place-items:center;z-index:2}.panel{width:min(94vw,820px);display:grid;place-items:center;gap:8px}.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.controls button{color:#fff2d9;background:#17140fc2;border:1px solid #e9c77a70;border-radius:22px;padding:9px 15px;font:inherit;cursor:pointer}.controls button[aria-pressed=true]{background:#765524;color:#fff}.note{color:#fff1d6;background:#100d0bbd;border-radius:10px;padding:5px 12px;text-align:center;font-size:12px}.stage .orb-scene{margin:0!important}.stage .tau-projection{margin:auto}.stage .tau-projection-wave{height:25px;justify-content:center}.stage .tau-projection-wave i{background:#ffce7f}
-</style></head><body><iframe class="back" title="خلفية موقع حمدي" src="./index.html" sandbox=""></iframe><main class="stage"><div class="panel"><p class="note">نور — تجربة التسجيل الصوتي • دون تشغيل الميكروفون</p><div class="orb-scene"><div class="tau-projection"><img class="tau-projection-art" src="./hamdi-ai/assets/nur-female-preview.webp" width="1042" height="1250" alt="نور"><div class="wave tau-projection-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div><div class="controls"><button type="button" data-mode="ready" aria-pressed="true">جاهزة</button><button type="button" data-mode="listening" aria-pressed="false">تجربة الاستماع</button><button type="button" data-mode="speaking" aria-pressed="false">اسمع صوت نور</button><button type="button" id="voice-tr">Türkçe</button></div></div></main><script>
-const buttons=[...document.querySelectorAll('[data-mode]')],note=document.querySelector('.note');
-let token=0;
-function state(mode){document.documentElement.dataset.voiceState=mode;buttons.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===mode)))}
-function pickVoice(lang){
- const voices=window.speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(lang));
- return voices.find(v=>/female|hoda|salma|zariyah|emel|filiz|aylin|naayf/i.test(v.name)&&!/naayf/i.test(v.name))||voices.find(v=>/google.*arabic|google.*türkçe|google.*turkish/i.test(v.name))||voices[0];
+</style></head><body><iframe class="back" title="خلفية موقع حمدي" src="./index.html" sandbox=""></iframe><main class="stage"><div class="panel"><p class="note">نور — اختبار محلي للميكروفون والصوت؛ لا تُرسل المحادثة إلى الذكاء الاصطناعي</p><div class="orb-scene"><div class="tau-projection"><img class="tau-projection-art" src="./hamdi-ai/assets/nur-female-preview.webp" width="1042" height="1250" alt="نور"><div class="wave tau-projection-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div><div class="controls"><button type="button" data-mode="ready" aria-pressed="true">إيقاف</button><button type="button" data-mode="listening" aria-pressed="false">تشغيل الميكروفون</button><button type="button" data-mode="speaking" aria-pressed="false">اسمع صوت نور</button><button type="button" id="voice-tr">Türkçe</button><button type="button" id="speaker-test">فحص السماعات</button></div></div></main><script>
+const root=document.documentElement,note=document.querySelector('.note'),buttons=[...document.querySelectorAll('[data-mode]')],bars=[...document.querySelectorAll('.tau-projection-wave i')];
+let mic=null,ctx=null,player=null,raf=0,epoch=0;
+function mode(m){root.dataset.voiceState=m;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)))}
+function release(){epoch++;cancelAnimationFrame(raf);raf=0;if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}if(ctx){ctx.close().catch(()=>{});ctx=null}if(player){player.pause();player=null}bars.forEach(b=>b.style.removeProperty('transform'))}
+function idle(){release();mode('ready');note.textContent='الميكروفون متوقف. اضغط تشغيل الميكروفون لتجربته.'}
+async function listen(){
+ release();const id=epoch;mode('connecting');note.textContent='اسمح باستخدام الميكروفون في المتصفح…';
+ if(!navigator.mediaDevices?.getUserMedia){mode('ready');note.textContent='الميكروفون غير متاح في هذا المتصفح. افتح رابط localhost في Chrome أو Edge.';return}
+ try{
+   const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+   if(id!==epoch){s.getTracks().forEach(t=>t.stop());return}
+   mic=s;const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('AudioContext');
+   ctx=new C();await ctx.resume();if(id!==epoch)return;
+   const analyser=ctx.createAnalyser();analyser.fftSize=1024;ctx.createMediaStreamSource(s).connect(analyser);
+   const data=new Float32Array(analyser.fftSize);let last=0;mode('listening');
+   function tick(now){if(id!==epoch||!mic)return;analyser.getFloatTimeDomainData(data);let energy=0;for(const x of data)energy+=x*x;const rms=Math.sqrt(energy/data.length);const level=Math.min(100,Math.round(rms*500));
+   bars.forEach((b,i)=>b.style.transform='scaleY('+(.35+Math.min(2.8,rms*22)*(1+Math.sin(now/170+i*.8)*.3))+')');
+   if(now-last>200){note.textContent='الميكروفون متصل فعلياً — مستوى الصوت: '+level+'%'+(level>5?' • عم يوصل صوتك':' • احكي لتجربة الاستماع');last=now}
+   raf=requestAnimationFrame(tick)}
+   s.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{if(id===epoch)idle()},{once:true}));raf=requestAnimationFrame(tick);
+ }catch(e){if(id!==epoch)return;release();mode('ready');note.textContent=e.name==='NotAllowedError'?'تم رفض إذن الميكروفون. اسمح به من إعدادات الموقع في المتصفح.':e.name==='NotFoundError'?'لم يجد المتصفح ميكروفوناً متصلاً.':'تعذر تشغيل الميكروفون: '+(e.name||'خطأ الصوت');}
 }
-function speak(lang='ar'){
- if(!('speechSynthesis' in window)){note.textContent='المتصفح لا يدعم قراءة الصوت؛ افتح التجربة في Edge أو Chrome.';return}
- const id=++token;window.speechSynthesis.cancel();const voice=pickVoice(lang);
- if(!voice){state('ready');note.textContent='لا يوجد صوت بهذه اللغة على الجهاز. أضف حزمة الصوت في Windows أو جرّب متصفح Edge.';return}
- const u=new SpeechSynthesisUtterance(lang==='ar'?'مرحباً، أنا نور، مساعدتك الصوتية في حمدي فوتوغرافي. كيف يمكنني مساعدتك اليوم؟':'Merhaba, ben Nur. Hamdi Photography sesli asistanınızım. Size nasıl yardımcı olabilirim?');
- u.lang=lang==='ar'?'ar-SA':'tr-TR';u.voice=voice;u.rate=.92;u.pitch=1.1;u.volume=1;
- u.onstart=()=>{if(id===token){state('speaking');note.textContent='نور تتحدث — صوت تجريبي من المتصفح.'}};
- u.onend=()=>{if(id===token){state('ready');note.textContent='انتهت تجربة الصوت. يمكنك تكرارها.'}};
- u.onerror=()=>{if(id===token){state('ready');note.textContent='تعذر تشغيل الصوت. تحقق من صوت الجهاز أو جرّب Edge.'}};
- state('speaking');window.speechSynthesis.speak(u);
+function play(lang){
+ release();const id=epoch;const a=new Audio('https://hamdiphoto.com.tr/api/order/prompt/aoede-v2/'+lang+'/service.wav');player=a;mode('speaking');note.textContent='جاري تشغيل تسجيل نور…';
+ a.onplaying=()=>{if(id===epoch)note.textContent='نور تتحدث — تسجيل تجريبي.'};
+ a.onended=()=>{if(id===epoch){mode('ready');note.textContent='انتهت تجربة التسجيل.'}};
+ const error=()=>{if(id===epoch){mode('ready');note.textContent='تعذر تشغيل تسجيل نور. جرّب فحص السماعات.'}};
+ a.onerror=error;a.play().catch(error);
 }
-buttons.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.mode==='speaking'){speak('ar');return}++token;window.speechSynthesis?.cancel();state(b.dataset.mode);note.textContent=b.dataset.mode==='listening'?'محاكاة حركة الاستماع فقط — الميكروفون غير متصل.':'نور جاهزة لتجربة الصوت.'}));
-document.querySelector('#voice-tr').addEventListener('click',()=>speak('tr'));
-window.speechSynthesis?.getVoices();
-</script><script>
-(()=>{
-const note=document.querySelector('.note'), buttons=[...document.querySelectorAll('[data-mode]')];
-const ar=document.querySelector('[data-mode="speaking"]'),tr=document.querySelector('#voice-tr');
-let player=null;
-function setMode(m){document.documentElement.dataset.voiceState=m;buttons.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===m)))}
-function stop(){if(player){player.pause();player=null}window.speechSynthesis?.cancel()}
-function play(lang){stop();const a=new Audio('https://hamdiphoto.com.tr/api/order/prompt/aoede-v2/'+lang+'/service.wav');player=a;a.volume=1;a.preload='auto';
-a.onplaying=()=>{if(player===a){setMode('speaking');note.textContent='نور تتحدث — تسجيل صوتي من الموقع الأصلي.'}};
-a.onended=()=>{if(player===a){setMode('ready');note.textContent='انتهت تجربة تسجيل نور.'}};
-a.onerror=()=>{if(player===a){setMode('ready');note.textContent='لم يتم تحميل التسجيل من الموقع الأصلي. جرّب زر فحص السماعات.'}};
-setMode('speaking');note.textContent='جاري تشغيل تسجيل نور…';a.play().catch(()=>{if(player===a){setMode('ready');note.textContent='لم يسمح المتصفح بتشغيل التسجيل أو تعذر تحميله. جرّب Edge أو Chrome.'}});
-}
-for(const [b,lang] of [[ar,'ar'],[tr,'tr']]){b.addEventListener('click',e=>{e.stopImmediatePropagation();play(lang)},true)}
-buttons.filter(b=>b!==ar).forEach(b=>b.addEventListener('click',stop,true));
-const test=document.createElement('button');test.type='button';test.textContent='فحص السماعات';document.querySelector('.controls').append(test);test.onclick=async()=>{stop();try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error();const c=new C();await c.resume();const o=c.createOscillator(),g=c.createGain();o.frequency.value=660;g.gain.value=.09;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.45);o.onended=()=>c.close();note.textContent='تم إرسال نغمة اختبار للسماعات.'}catch(e){note.textContent='تعذر تشغيل نغمة الاختبار في هذا المتصفح.'}};
-})();
+document.querySelector('[data-mode="ready"]').addEventListener('click',idle);
+document.querySelector('[data-mode="listening"]').addEventListener('click',()=>mic?idle():listen());
+document.querySelector('[data-mode="speaking"]').addEventListener('click',()=>play('ar'));
+document.querySelector('#voice-tr').addEventListener('click',()=>play('tr'));
+document.querySelector('#speaker-test').addEventListener('click',async()=>{release();mode('ready');try{const C=window.AudioContext||window.webkitAudioContext;ctx=new C();await ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=660;g.gain.value=.09;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.45);note.textContent='تم تشغيل نغمة فحص السماعات.'}catch(e){note.textContent='تعذر تشغيل نغمة الفحص.'}});
+window.addEventListener('pagehide',release);
 </script></body></html>
