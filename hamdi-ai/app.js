@@ -1,3 +1,4 @@
+import { attachNurMouth } from './nur-mouth.mjs';
 import { mountTurkishDateTime } from '../booking-date-time.mjs?v=turkish-schedule-20261116';
 import { AutomaticVoice, activateVoiceAudio } from './automatic-voice.mjs?v=automatic-20261118';
 
@@ -108,6 +109,7 @@ class CustomerVoice {
       this.voiceLimiter.release.value = 0.16;
       this.voiceOutput.connect(this.voiceLimiter);
       this.voiceLimiter.connect(this.audio.destination);
+      this.detachMouth = attachNurMouth(this.audio, this.voiceLimiter);
       const activated = activateVoiceAudio(this.audio);
       if (microphone) {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
@@ -277,6 +279,8 @@ class CustomerVoice {
     this.stream?.getTracks().forEach(track => track.stop()); this.stream = null;
     this.source?.disconnect(); this.microphone?.disconnect(); this.silence?.disconnect();
     this.source = null; this.microphone = null; this.silence = null;
+    this.detachMouth?.();
+    this.detachMouth = null;
     this.voiceOutput?.disconnect(); this.voiceLimiter?.disconnect();
     this.voiceOutput = null; this.voiceLimiter = null;
     if (this.audio) { this.audio.close().catch(() => {}); this.audio = null; }
@@ -1557,6 +1561,3 @@ if (!inlineBooking && !staticDelivery && (location.protocol === 'http:' || locat
     if (automaticConversation) void automaticVoice.request();
   }).catch(() => { configured = false; setVoiceState(''); updateConsent(); });
 }
-
-
-

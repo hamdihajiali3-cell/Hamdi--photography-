@@ -896,3 +896,33 @@ html[data-floating-nur="true"] .nur-orbit-spark--three { inset-block-end:28%; in
   html[data-floating-nur="true"] .nur-orbit-spark { box-shadow:0 0 8px rgba(254,217,161,.48); }
   html[data-floating-nur="true"] .nur-orbit-light { box-shadow:none!important; }
 }
+
+html[data-nur-hologram] .orb-scene > .tau-projection {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  aspect-ratio: 1312 / 1199;
+}
+html[data-nur-hologram] .tau-projection::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: -4% 0 0;
+  background:
+    radial-gradient(ellipse 3% 2% at 50% 3%, #fff0cbb8, #ff994c55 58%, transparent),
+    radial-gradient(ellipse 15% 75% at 50% 3%, #ffc17477, #f68b3238 35%, transparent 90%);
+  pointer-events: none;
+}
+html[data-nur-hologram] .tau-projection::after,
+html[data-nur-hologram] :is(.nur-orbit-light,.nur-orbit-spark,.tau-projection-wave) {
+  display: none !important;
+}
+html[data-nur-hologram] .tau-projection .tau-projection-art {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  filter: drop-shadow(0 0 15px #ffb85e65) !important;
+  mask-image: linear-gradient(transparent, #000 6% 91%, transparent);
+  object-fit: contain;
+}
+html[data-nur-hologram] .tau-projection-art[hidden] { display: none !important; }
