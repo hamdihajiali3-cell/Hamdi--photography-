@@ -143,17 +143,51 @@ html[data-glass-theme="soft"] footer{
   header,.studio,.services .card{backdrop-filter:none!important}
 }
 
-/* Studio backdrop for the main Arabic and Turkish site pages. */
+/* Full-window studio image behind the main site, independent of page layout. */
 html:root body {
-  background:
-    linear-gradient(152deg, #03170f26, #03170f57 55%, #03170f87),
-    #061c15 url('./hamdi-assets/studio-site-background.jpg') center / cover no-repeat fixed !important;
-  background-attachment: fixed !important;
+  isolation: isolate;
+  background: #061c15 !important;
 }
-
+.studio-site-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.studio-site-background::before,
+.studio-site-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.studio-site-background::before {
+  background:
+    linear-gradient(152deg, #03170f18, #03170f43 55%, #03170f6b),
+    url('./hamdi-assets/studio-site-background.jpg') center / cover no-repeat;
+  animation: studio-background-drift 15s ease-in-out infinite alternate;
+}
+.studio-site-background::after {
+  background:
+    radial-gradient(ellipse 30% 58% at 5% 35%, #d9edb12b, transparent 80%),
+    radial-gradient(ellipse 24% 37% at 96% 78%, #ffc27323, transparent 84%);
+  animation: studio-light-breathe 8s ease-in-out infinite alternate;
+}
+@keyframes studio-background-drift {
+  from { transform: scale(1.01); }
+  to { transform: scale(1.065) translate(-.6%, .4%); }
+}
+@keyframes studio-light-breathe {
+  from { opacity: .3; }
+  to { opacity: 1; }
+}
 html:root body .site-frame {
   background: transparent !important;
 }
 html:root body .hero {
-  background: linear-gradient(90deg, rgba(2, 16, 12, .32), transparent 70%) !important;
+  background: linear-gradient(90deg, #02100c52, transparent 70%) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-site-background::before,
+  .studio-site-background::after { animation: none; }
 }
