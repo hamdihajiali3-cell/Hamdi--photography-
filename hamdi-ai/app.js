@@ -1,4 +1,4 @@
-import { attachNurMouth } from './nur-mouth.mjs';
+import { attachNurMouth } from './nur-mouth.mjs?v=portrait-v2';
 import { mountTurkishDateTime } from '../booking-date-time.mjs?v=turkish-schedule-20261116';
 import { AutomaticVoice, activateVoiceAudio } from './automatic-voice.mjs?v=automatic-20261118';
 
