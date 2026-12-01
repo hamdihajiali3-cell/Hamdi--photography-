@@ -189,3 +189,30 @@ html:root body .hero {
   .studio-site-background::before,
   .studio-site-background::after { animation: none; }
 }
+
+html body .studio-site-background::before {
+  background:linear-gradient(90deg,#07130e73,transparent 84%),url('./hamdi-assets/studio-backdrop-portrait.jpg') center / cover no-repeat;
+}
+html body .studio-site-background::before {filter:brightness(1.20)}
+html body .hero .studio {visibility:hidden}
+html body .hero {background:transparent!important}
+@media(max-width:720px){
+  html body .studio-site-background::before{
+    background:linear-gradient(90deg,#07130e8c,#07130e12),url('./hamdi-assets/studio-backdrop-portrait.jpg') 73% center / cover no-repeat;
+  }
+  html body .hero .studio{display:none!important}
+}
+
+html body #direct-booking::backdrop {
+  background:rgba(3,16,12,.08) !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+
+html body .services {
+  background:linear-gradient(120deg,#04181135,#04181115) !important;
+}
+html body .services::after {
+  opacity:.16 !important;
+}
+
