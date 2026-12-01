@@ -164,8 +164,8 @@ html:root body {
 .studio-site-background::before {
   background:
     linear-gradient(152deg, #03170f18, #03170f43 55%, #03170f6b),
-    url('./hamdi-assets/studio-site-background.jpg') center / cover no-repeat;
-  animation: studio-background-drift 15s ease-in-out infinite alternate;
+    url('./hamdi-assets/studio-site-background.jpg') center / contain no-repeat;
+
 }
 .studio-site-background::after {
   background:
@@ -173,10 +173,8 @@ html:root body {
     radial-gradient(ellipse 24% 37% at 96% 78%, #ffc27323, transparent 84%);
   animation: studio-light-breathe 8s ease-in-out infinite alternate;
 }
-@keyframes studio-background-drift {
-  from { transform: scale(1.01); }
-  to { transform: scale(1.065) translate(-.6%, .4%); }
-}
+
+
 @keyframes studio-light-breathe {
   from { opacity: .3; }
   to { opacity: 1; }
