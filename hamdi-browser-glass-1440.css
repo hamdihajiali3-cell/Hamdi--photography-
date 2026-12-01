@@ -150,3 +150,10 @@ html:root body {
     #061c15 url('./hamdi-assets/studio-site-background.jpg') center / cover no-repeat fixed !important;
   background-attachment: fixed !important;
 }
+
+html:root body .site-frame {
+  background: transparent !important;
+}
+html:root body .hero {
+  background: linear-gradient(90deg, rgba(2, 16, 12, .32), transparent 70%) !important;
+}
