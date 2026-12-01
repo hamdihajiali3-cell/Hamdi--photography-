@@ -1,5 +1,5 @@
 import { attachNurMouth } from './nur-mouth.mjs?v=portrait-v2';
-const trialDesign = new URLSearchParams(location.search).get('nur');
+const trialDesign = new URLSearchParams(location.search).get('nur') ?? 'waves';
 const waveTrial = trialDesign === 'waves' || trialDesign === 'arcs';
 if (waveTrial) document.documentElement.dataset.nurWaves = trialDesign;
 

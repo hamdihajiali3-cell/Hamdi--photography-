@@ -112,7 +112,7 @@ if (typeof document !== 'undefined') {
     source.searchParams.set('lang', language());
     source.searchParams.set('parentOrigin', location.origin);
     source.searchParams.set('languageNavigation', 'parent');
-    const trialDesign = new URLSearchParams(location.search).get('nur');
+    const trialDesign = new URLSearchParams(location.search).get('nur') ?? 'waves';
     if (trialDesign === 'waves' || trialDesign === 'arcs') {
       source.searchParams.set('nur', trialDesign);
       dialog.dataset.nurWaves = 'true';
