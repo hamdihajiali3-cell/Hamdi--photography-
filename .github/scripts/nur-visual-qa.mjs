@@ -34,7 +34,7 @@ try {
       assert.equal(state.circleAfter,'none','No projection ring over the figure');
       assert.equal(state.other,'none','Orb pseudo-circle must be absent');
       assert.equal(state.figureAnimation,'none','The figure stays still at rest');
-      assert.match(state.artPath,/nur-gallery-hologram\.png$/,'Use the approved portrait');
+      assert.match(state.artPath,/nur-scanline-hologram\.png$/,'Use the approved portrait');
       assert(state.arcDisplays.every(display => display === 'none'),'Orbit arcs remain hidden');
       assert(state.sparkDisplays.every(display => display === 'none'),'Orbit sparks remain hidden');
       assert(state.lightHitTest,'Decorative rings and lights must not capture voice taps');
