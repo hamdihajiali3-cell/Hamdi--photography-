@@ -943,3 +943,23 @@ html[data-nur-hologram] .voice-card :is(#voice-status, #transcript) {
   white-space: nowrap;
   border: 0 !important;
 }
+
+html[data-nur-hologram][data-floating-nur="true"] .orb-scene {
+  height: clamp(350px, 78dvh, 740px) !important;
+}
+html[data-nur-hologram] .tau-projection .tau-projection-art {
+  scale: 1.14;
+  transform-origin: center top;
+}
+@media (max-width: 640px) {
+  html[data-nur-hologram][data-floating-nur="true"] .orb-scene {
+    height: clamp(290px, 72dvh, 620px) !important;
+  }
+  html[data-nur-hologram] .tau-projection .tau-projection-art { scale: 1.23; }
+}
+@media (max-height: 500px) {
+  html[data-nur-hologram][data-floating-nur="true"] .orb-scene {
+    height: clamp(160px, 65dvh, 300px) !important;
+  }
+  html[data-nur-hologram] .tau-projection .tau-projection-art { scale: 1.08; }
+}
