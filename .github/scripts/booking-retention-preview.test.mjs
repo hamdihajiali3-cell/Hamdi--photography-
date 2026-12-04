@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { previewRetention } from './booking-retention-preview.mjs';
+import { previewArchiveColumns, previewRetention } from './booking-retention-preview.mjs';
 
 const asOf = '2026-12-04';
 const results = records => previewRetention(records, asOf).map(row => row.result);
@@ -11,6 +11,17 @@ test('flags closed bookings at 30 calendar days and honors holds', () => {
     { status: 'closed', closedOn: '2026-11-05', hold: false },
     { status: 'closed', closedOn: '2026-10-01', hold: true },
   ]), ['due-for-review', 'within-retention', 'held']);
+});
+
+test('previews only archive metadata and preserves actual sheet row numbers', () => {
+  const tsv = 'closed\t2026-11-04\t\t\tFALSE\r\n\t\t\t\t\r\ninquiry\t\t2026-11-04\tFALSE\tFALSE\r\n';
+  assert.deepEqual(previewArchiveColumns(tsv, asOf, 4), [
+    { sheetRow: 4, result: 'due-for-review' },
+    { sheetRow: 5, result: 'verify-record' },
+    { sheetRow: 6, result: 'review-for-closure' },
+  ]);
+  assert.throws(() => previewArchiveColumns('extra\t' + tsv, asOf, 4));
+  assert.throws(() => previewArchiveColumns(tsv, asOf, 1));
 });
 
 test('keeps confirmed bookings and separates inactive inquiries from closed bookings', () => {

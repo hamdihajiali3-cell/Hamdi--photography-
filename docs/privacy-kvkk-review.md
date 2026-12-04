@@ -96,4 +96,10 @@ Keep the matched archive's existing first three columns in place, including the 
 | G | Pending action for an inquiry, recorded explicitly as true or false. |
 | H | Preservation hold, recorded explicitly as true or false. |
 
-Test the columns on a synthetic copy. Leave historical rows with missing evidence unclassified until someone verifies their status and dates. An explicit preservation hold takes precedence over closure. A preview result of `due-for-review` identifies a case for checking both copies before disposal. Match archive and mailbox records using the booking ID, and use only the status, dates and flags as preview inputs.
+The five headers were added and verified in D1:H1 of the matched live archive. A read-only check on 4 December 2026 found that D2:H6, covering five matched archive entries, contained no closure metadata. A targeted sent-mail search did not verify a closure date for those entries. Existing rows were left unchanged. To preview archive entries, copy only D:H for the selected data rows, without the header, into a tab-separated input. Pass the actual first row of the selection so the output points back to the correct rows:
+
+```sh
+node .github/scripts/booking-retention-preview.mjs 2026-12-04 --archive-tsv 2 < synthetic-archive-columns.tsv
+```
+
+Leave historical rows with missing evidence unclassified until someone verifies their status and dates. An explicit preservation hold takes precedence over closure. A preview result of `due-for-review` identifies a case for checking both copies before disposal. Match archive and mailbox records using the booking ID, and use only the status, dates and flags as preview inputs.

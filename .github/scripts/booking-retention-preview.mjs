@@ -37,12 +37,28 @@ export function previewRetention(records, asOf) {
   return records.map((record, index) => ({ inputRow: index + 1, result: classify(record, date) }));
 }
 
+export function previewArchiveColumns(tsv, asOf, firstRow) {
+  if (!Number.isSafeInteger(firstRow) || firstRow < 2) throw new Error('Provide the first data row, starting at row 2.');
+  const parseFlag = value => ({ true: true, false: false })[value.toLowerCase()];
+  const records = tsv.replace(/\r?\n$/, '').split(/\r?\n/).map(line => {
+    const values = line.split('\t');
+    if (values.length !== 5) throw new Error('Copy exactly columns D:H without the header row.');
+    const [status, closedOn, lastContactOn, pendingAction, hold] = values.map(value => value.trim());
+    return { status, closedOn, lastContactOn, pendingAction: parseFlag(pendingAction), hold: parseFlag(hold) };
+  });
+  return previewRetention(records, asOf).map(({ inputRow, result }) => ({ sheetRow: firstRow + inputRow - 1, result }));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const records = JSON.parse(await text(process.stdin));
-    console.log(JSON.stringify(previewRetention(records, process.argv[2]), null, 2));
+    const [asOf, mode, firstRow] = process.argv.slice(2);
+    const input = await text(process.stdin);
+    const results = mode === '--archive-tsv'
+      ? previewArchiveColumns(input, asOf, Number(firstRow))
+      : previewRetention(JSON.parse(input), asOf);
+    console.log(JSON.stringify(results, null, 2));
   } catch {
-    console.error('Usage: provide a JSON array on stdin and an as-of calendar date (YYYY-MM-DD).');
+    console.error('Usage: DATE with JSON on stdin, or DATE --archive-tsv FIRST_ROW with columns D:H on stdin.');
     process.exitCode = 1;
   }
 }
