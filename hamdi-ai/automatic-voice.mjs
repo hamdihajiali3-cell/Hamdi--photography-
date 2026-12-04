@@ -1,4 +1,4 @@
-const consentKey = 'hamdi-voice-consent-v1';
+const consentKey = 'hamdi-voice-consent-v2';
 
 export class AutomaticVoice {
   constructor({ storage, canStart, showConsent, start }) {
@@ -10,6 +10,10 @@ export class AutomaticVoice {
     if (this.acceptedHere) return true;
     try { return this.storage()?.getItem(consentKey) === 'adult-and-audio'; }
     catch { return false; }
+  }
+  revoke() {
+    this.acceptedHere = false;
+    try { this.storage()?.removeItem(consentKey); } catch {}
   }
   request() {
     if (!this.canStart() || this.pending) return false;
