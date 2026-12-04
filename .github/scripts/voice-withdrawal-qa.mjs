@@ -95,6 +95,8 @@ test('standalone Nur closes an open Gemini socket and stops capture on withdrawa
     });
     await page.goto(origin + '/hamdi-ai/index.html?lang=tr');
     await page.locator('#open-voice').click();
+    assert.match(await page.locator('[data-t="providerNotice"]').textContent(), /hamdihajiali76@gmail\.com/);
+    assert.match(await page.locator('[data-t="formPrivacy"]').textContent(), /Gizlilikle ilgili iletişim/);
     await page.locator('#adult-check').check();
     await page.locator('#voice-check').check();
     await page.locator('#confirm-voice').click();
@@ -114,6 +116,8 @@ test('Arabic floating Nur releases its queued session and requires fresh consent
     const page = await browser.newPage({ viewport: { width: 375, height: 667 } });
     await mockSite(page);
     const frame = await openEmbedded(page, 'assistant.html', { lang: 'ar', autoStart: '1' });
+    await frame.locator('#voice-dialog[open] [data-t="providerNotice"]')
+      .filter({ hasText: 'للتواصل بشأن الخصوصية' }).waitFor();
     await frame.locator('#adult-check').check();
     await frame.locator('#voice-check').check();
     await frame.locator('#confirm-voice').click();
@@ -141,6 +145,11 @@ test('Turkish inline booking stops late permission and preserves the typed draft
     const calls = await mockSite(page);
     const frame = await openEmbedded(page, 'booking.html', { lang: 'tr', presentation: 'inline', bookingService: 'portrait' });
     const body = frame.locator('body');
+    const notice = frame.locator('#order-data-notice');
+    await notice.waitFor();
+    assert.match(await notice.textContent(), /Web3Forms.*7 gün/);
+    assert.match(await notice.textContent(), /hamdihajiali76@gmail\.com/);
+    assert.equal(await body.evaluate(() => window.capture.requests), 0);
     await frame.locator('#order-form [name="name"]').fill('Test Draft');
     await body.evaluate((_, key) => sessionStorage.setItem(key, 'adult-and-audio'), key);
     await frame.locator('#order-start').click();

@@ -614,11 +614,11 @@ class OrderAssistant {
     const options = orderServiceKeys.map((key,i)=>'<option value="'+key+'">'+services[i]+'</option>').join('');
     const channels = orderChannels.filter(key=>this.channels[key])
       .map(key=>'<option value="'+key+'">'+this.channelLabel(key)+'</option>').join('');
-    const emailNotice = this.channels.email
-      ? (tr ? ' E-posta talebinin iletilmesi için Web3Forms kullanılır.' : ' تُستخدم خدمة Web3Forms لإيصال طلب البريد.')
-      : '';
-    const intro = inline ? serviceLabel || '' : typed && serviceLabel ? serviceLabel+' · '+c.typedIntro+emailNotice : c.intro;
-    const voiceNoticeText = (inline ? c.inlinePrivacy : c.privacy)+emailNotice;
+    const privacyCopy = copy[this.language];
+    const emailNotice = this.channels.email ? ' '+privacyCopy.bookingEmailPrivacy : '';
+    const bookingPrivacy = privacyCopy.bookingDataPrivacy+emailNotice+' '+privacyCopy.privacyContact;
+    const intro = inline ? serviceLabel || '' : typed && serviceLabel ? serviceLabel+' · '+c.typedIntro : c.intro;
+    const voiceNoticeText = inline ? c.inlinePrivacy : c.privacy;
     const voiceNotice = '<p id="order-voice-notice" class="dialog-alert">'+voiceNoticeText+'</p>';
     const privacy = inline ? '<details class="order-privacy" open><summary>'+(tr ? 'Gizlilik' : 'الخصوصية')+'</summary>'+voiceNotice+'</details>' : voiceNotice;
     const voiceStart = '<button type="button" class="button primary" id="order-start" aria-describedby="order-voice-notice">'+c.start+'</button>';
@@ -638,6 +638,7 @@ class OrderAssistant {
       '<div class="order-avatar" aria-hidden="true"><div class="orb"><div class="orb-shine"></div>'+
         '<div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>',
       '<h2 id="order-title">'+(inline ? (tr ? 'Çekim talebi' : 'طلب جلسة') : c.title)+'</h2>'+(intro ? '<p class="order-service-name">'+intro+'</p>' : ''),
+      '<p id="order-data-notice">'+bookingPrivacy+'</p>',
       '<p id="order-status" role="status" aria-live="polite"></p>',
       '<button type="button" class="button secondary voice-withdrawal" id="order-withdraw-voice" hidden>'+copy[this.language].withdrawVoice+'</button>',
       inline ? '<p id="order-spoken-name" hidden></p>' : '',
@@ -1335,6 +1336,18 @@ Object.assign(copy.ar,{queued:'نور مشغولة حالياً. دورك في �
 Object.assign(copy.tr,{queued:'Nur şu anda meşgul. Sıranız:', 'queue-unavailable':'Görüşme sırası dolu veya bekleme süresi sona erdi. Daha sonra deneyebilir ya da randevu talep edebilirsin.'});
 Object.assign(copy.ar,{withdrawVoice:'سحب الموافقة الصوتية',voiceWithdrawn:'سُحبت الموافقة الصوتية وتوقف الميكروفون.'});
 Object.assign(copy.tr,{withdrawVoice:'Ses iznini geri çek',voiceWithdrawn:'Ses izni geri çekildi ve mikrofon durduruldu.'});
+Object.assign(copy.ar,{
+  privacyContact:'للتواصل بشأن الخصوصية: '+CONTACT.email,
+  bookingDataPrivacy:'تُستخدم بيانات الطلب لتنسيق جلسة التصوير. قد يُحفظ رقم الطلب والخدمة والموعد المقترح في سجل الحجوزات.',
+  bookingEmailPrivacy:'تُرسل طلبات البريد عبر Web3Forms. يُحذف الطلب من Web3Forms بعد 7 أيام وفق إعداد النموذج.',
+  testProviderNotice:'يطلب الاختبار عينة صوتية من Google من دون تشغيل الميكروفون.',
+});
+Object.assign(copy.tr,{
+  privacyContact:'Gizlilikle ilgili iletişim: '+CONTACT.email,
+  bookingDataPrivacy:'Talep bilgileri çekimi planlamak için kullanılır. Talep numarası, hizmet ve önerilen randevu zamanı rezervasyon kaydına eklenebilir.',
+  bookingEmailPrivacy:"E-posta talepleri Web3Forms üzerinden iletilir. Form ayarı, Web3Forms kopyasını 7 gün sonra siler.",
+  testProviderNotice:'Test, mikrofonu açmadan Google’dan bir ses örneği ister.',
+});
 function setVoiceState(state,detail) {
   lastVoiceState = state;
   const active = ['connecting', 'queued', 'listening', 'speaking', 'muted'].includes(state);
@@ -1413,6 +1426,7 @@ function updateConsent() {
   $('#confirm-voice').disabled = !configured || !$('#adult-check').checked || !$('#voice-check').checked;
   $('#voice-dialog-status').textContent = configured ? '' : text('voiceDisabled');
   $('[data-t="consentIntro"]').textContent = text(consentMode === 'playback' ? 'testConsentIntro' : 'consentIntro');
+  $('[data-t="providerNotice"]').textContent = text(consentMode === 'playback' ? 'testProviderNotice' : 'providerNotice')+' '+text('privacyContact');
   $('[data-t="audioConsent"]').textContent = text(consentMode === 'playback' ? 'testAudioConsent' : 'audioConsent');
   $('#confirm-voice').textContent = text(consentMode === 'playback' ? 'testStart' : 'startVoice');
   $('#mute-voice').hidden = consentMode === 'playback';
@@ -1431,6 +1445,7 @@ function setLanguage(next) {
   document.documentElement.lang = language; document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
   document.title = language === 'ar' ? 'نور | Hamdi Photography' : 'Nur | Hamdi Photography';
   document.querySelectorAll('[data-t]').forEach(el => { if (copy[language][el.dataset.t]) el.textContent = text(el.dataset.t); });
+  $('[data-t="formPrivacy"]').textContent = text('formPrivacy')+' '+text('privacyContact');
   document.querySelectorAll('[data-t-html]').forEach(el => { el.innerHTML = text(el.dataset.tHtml); });
   document.querySelectorAll('[data-placeholder]').forEach(el => { el.placeholder = text(el.dataset.placeholder); });
   document.querySelectorAll('[data-service-name]').forEach(el => { el.textContent = SERVICES[el.dataset.serviceName][language]; });
