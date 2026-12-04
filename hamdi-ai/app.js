@@ -621,11 +621,12 @@ class OrderAssistant {
     const voiceNoticeText = inline ? c.inlinePrivacy : c.privacy;
     const voiceNotice = '<p id="order-voice-notice" class="dialog-alert">'+voiceNoticeText+'</p>';
     const privacy = inline ? '<details class="order-privacy" open><summary>'+(tr ? 'Gizlilik' : 'الخصوصية')+'</summary>'+voiceNotice+'</details>' : voiceNotice;
+    const voiceConsent = '<label class="check-label"><input type="checkbox" id="order-voice-consent"><span>'+(tr ? 'Sesli çekim talebi için mikrofon sesimin Cloudflare tarafından metne dönüştürülmesine ve bu amaçla işlenmesine açık rıza veriyorum.' : 'أوافق صراحةً على معالجة صوت الميكروفون وتحويله إلى نص عبر Cloudflare لغرض إعداد طلب التصوير الصوتي.')+'</span></label>';
     const voiceStart = '<button type="button" class="button primary" id="order-start" aria-describedby="order-voice-notice">'+c.start+'</button>';
     const typedButton = '<button type="button" class="'+(inline ? 'button order-write' : 'text-link')+'" id="order-typed">'+c.typed+'</button>';
     const consent = '<section id="order-consent">'+(inline
-      ? '<div class="order-mode-actions">'+voiceStart+typedButton+'</div>'+privacy
-      : privacy+voiceStart+typedButton)+'</section>';
+      ? privacy+voiceConsent+'<div class="order-mode-actions">'+voiceStart+typedButton+'</div>'
+      : privacy+voiceConsent+voiceStart+typedButton)+'</section>';
     const whenInput = '<input name="when" maxlength="160">';
     const schedule = inline
       ? '<div data-order-field="when"><div class="order-schedule">'+
@@ -672,11 +673,15 @@ class OrderAssistant {
         this.el('start').disabled = this.el('typed').disabled = false;
       }
       automaticVoice.revoke();
+      this.el('voice-consent').checked = false;
       this.cancelRecording();
       this.stopPrompt();
       this.setPhase('idle',copy[this.language].voiceWithdrawn);
       const nextControl = this.el('form').hidden || this.inline ? this.el('start') : this.el('next');
       nextControl.focus();
+    };
+    this.el('voice-consent').onchange = () => {
+      if (!this.el('voice-consent').checked && (this.voiceStarting || this.stream)) this.el('withdraw-voice').click();
     };
     this.el('typed').onclick = () => {
       if (!inline) {
@@ -773,6 +778,11 @@ class OrderAssistant {
 
   async start(withVoice) {
     if (this.starting) return;
+    if (withVoice && !this.el('voice-consent').checked) {
+      this.setPhase('idle',this.language === 'tr' ? 'Sesli talep için ayrı ses işleme onayını işaretleyin. Yazarak da devam edebilirsiniz.' : 'للحجز الصوتي، حدّد الموافقة المستقلة على معالجة الصوت. يمكنك أيضاً المتابعة كتابة.');
+      this.el('voice-consent').focus();
+      return;
+    }
     this.starting = true;
     this.voiceStarting = withVoice;
     this.el('start').disabled = this.el('typed').disabled = true;
@@ -910,7 +920,7 @@ class OrderAssistant {
   }
 
   async prepareMicrophone() {
-    if (!this.canRecord()) return false;
+    if (!this.el('voice-consent').checked || !this.canRecord()) return false;
     const run = this.run, capture = ++this.captureRun;
     const current = ()=>run === this.run && capture === this.captureRun && !document.hidden && this.dialog.open;
     let resumeTimer;
