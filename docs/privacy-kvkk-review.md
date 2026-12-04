@@ -114,3 +114,9 @@ node .github/scripts/booking-retention-preview.mjs 2026-12-04 --archive-tsv 2 < 
 Leave historical rows with missing evidence unclassified until someone verifies their status and dates. An explicit preservation hold takes precedence over closure. A preview result of `due-for-review` identifies a case for checking both copies before disposal. Match archive and mailbox records using the booking ID, and use only the status, dates and flags as preview inputs.
 
 **Recorded decision for historical rows 2–6:** closure dates could not be established from the available evidence. Do not start the 30-day countdown for those rows or substitute the proposed appointment date. Revisit a row when a delivery, cancellation, decline or withdrawal date is verified. This is a manual-review status, not a legal preservation hold or a decision to keep the data indefinitely.
+
+## Ayrı aydınlatma ve açık rıza / فصل الإحاطة عن الموافقة
+- Aydınlatma metni, veri toplama öncesinde bağımsız ve erişilebilir olarak sunulur; kabul şartı olarak kullanılmaz.
+- Açık rıza yalnızca gerekli hukuki dayanak olduğunda, belirli amaç için ayrı, önceden işaretlenmemiş ve geri alınabilir bir seçim olarak sunulur. Mikrofon izni tek başına açık rıza değildir. Yurt dışı aktarım şartları ayrıca doğrulanır.
+- يقدم بيان الإحاطة بصورة مستقلة قبل جمع البيانات، دون اشتراط قبوله. وتطلب الموافقة الصريحة عند الحاجة كأساس قانوني مستقل، لغرض محدد، دون تحديد مسبق، مع إمكانية سحبها. إذن الميكروفون لا يحل محل الموافقة القانونية.
+- Release test: reject optional voice consent and verify browsing remains possible; revoke and verify capture stops; verify notice is available before data collection in both languages. Do not publish until controller contact and provider safeguards are verified.
