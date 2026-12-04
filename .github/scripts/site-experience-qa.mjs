@@ -17,7 +17,7 @@ function staticChecks() {
   for (const nurPage of ['hamdi-ai/index.html', 'hamdi-ai/assistant.html', 'hamdi-ai/booking.html']) {
     const html = fs.readFileSync(nurPage, 'utf8');
     assert(!html.includes('ملاحظة صاحب المعاينة'), 'No preview owner note in ' + nurPage);
-    const expectedApp = nurPage.endsWith('/assistant.html') ? 'app.js?v=nur-waves-default-v3' : 'app.js?v=nur-queue-20261129';
+    const expectedApp = 'app.js?v=privacy-information-v2';
     assert(html.includes(expectedApp), 'Nur copy cache-buster is updated: ' + nurPage);
   }
   for (const prefix of ['', 'tr/']) {
@@ -86,11 +86,9 @@ async function run() {
               'Desktop hero fills the initial browser viewport');
           const glassSkin = await page.locator('.services .card').first().evaluate(el => {
             const card = getComputedStyle(el);
-            const before = getComputedStyle(document.querySelector('.services'), '::before');
             const action = getComputedStyle(el.querySelector('a[data-service]'));
             return {
               blur: card.backdropFilter || card.webkitBackdropFilter || '',
-              lens: before.backgroundImage,
               actionBackground: action.backgroundImage
             };
           });
@@ -110,20 +108,11 @@ async function run() {
             'Restore subtle crystal reflection without phone-shaped glass image');
           assert(cleanOverlays.beforeContent !== 'none' && cleanOverlays.border !== '0px',
             'Preserve the outer gold card border and styling');
-          if (label === 'desktop')
-            assert(glassSkin.lens.includes('reference-camera-lens.webp'), 'Original lens returned to the side background');
-
-          const originalCamera = await page.locator('#services').evaluate(section => {
+          const sideArtwork = await page.locator('#services').evaluate(section => {
             const backdrop = getComputedStyle(section, '::before');
-            const rect = section.getBoundingClientRect();
-            const width = parseFloat(backdrop.width);
-            const mask = backdrop.maskImage || backdrop.webkitMaskImage;
-            return {width,sectionWidth:rect.width,mask,photo:backdrop.backgroundImage};
+            return { display: backdrop.display, image: backdrop.backgroundImage };
           });
-          if (label === 'desktop')
-            assert(originalCamera.photo.includes('reference-camera-lens.webp'), 'Side camera photo restored');
-          if (label === 'desktop')
-            assert(originalCamera.mask.includes('linear-gradient'), 'Lens fades out before crossing card text');
+          assert.deepEqual(sideArtwork, { display: 'none', image: 'none' }, 'Side camera artwork stays hidden');
           assert(glassSkin.actionBackground.includes('linear-gradient'), 'Existing booking buttons have a gold glass finish');
           const crystalFinish = await page.evaluate(() => {
             const card = document.querySelector('#services .card');
@@ -185,9 +174,6 @@ async function run() {
             const section = document.querySelector('#services');
             const card = section.querySelector('.card');
             const secondRow = section.querySelector('.card:nth-child(4)');
-            const icon = card.querySelector('.art');
-            const photo = getComputedStyle(section,'::before').backgroundImage;
-            const picture = getComputedStyle(icon).backgroundImage;
             const firstHeight = card.getBoundingClientRect().height;
             const wideHeight = secondRow.getBoundingClientRect().height;
             const bounds = [...section.querySelectorAll('.card')].map(el => {
@@ -195,10 +181,8 @@ async function run() {
               const box = el.querySelector('a[data-service]').getBoundingClientRect();
               return {card:cardBox.toJSON(), action:box.toJSON()};
             });
-            return {photo,picture,firstHeight,wideHeight,bounds};
+            return {firstHeight,wideHeight,bounds};
           });
-          if (label === 'desktop')
-            assert(referenceVisual.photo.includes('reference-camera-lens.webp'), 'Original photographic background is visible at the section edge');
           assert.equal(await page.locator('.services .card > .art:visible').count(), 0,
             'No stickers visible in service cards');
           if (label === 'desktop') {
@@ -409,7 +393,7 @@ async function run() {
       await nurPage.goto('https://hamdiphoto.com.tr/', { waitUntil: 'domcontentloaded', timeout: 20000 });
       await nurPage.waitForFunction(() => !document.getElementById('hamdi-entry')?.open, undefined, { timeout: 10000 });
       await nurPage.locator('.hero-actions .ai-entry').click();
-      await nurPage.waitForTimeout(2800);
+      await nurPage.frameLocator('#hamdi-ai-frame').locator('#orb-scene').waitFor({ timeout: 10000 });
       await nurPage.screenshot({ path: path.join(output, 'nur-prod-open.png'), animations:'disabled' });
       const iframe = nurPage.locator('#hamdi-ai-frame');
       await iframe.evaluate(node => { node.style.colorScheme = 'light'; });
@@ -423,8 +407,7 @@ async function run() {
         bounds: el.getBoundingClientRect().toJSON(),
         frameUrl: el.querySelector('iframe').src
       }));
-      const inner = nurPage.frames().find(f => f.url().includes('workers.dev/hamdi-ai/assistant'));
-      const styles = inner ? await inner.evaluate(() => {
+      const styles = await nurPage.frameLocator('#hamdi-ai-frame').locator('html').evaluate(() => {
         const selectors = ['html','body','.voice-card','.hero','#main','.orb-scene'];
         return { url: location.href, attrs: document.documentElement.outerHTML.slice(0,250),
           glass: (() => {
@@ -447,7 +430,7 @@ async function run() {
             const css = getComputedStyle(el);
             return [sel,{ bg:css.backgroundColor, color:css.color, display:css.display, visibility:css.visibility }];
           })) };
-      }).catch(e => ({failed:String(e)})) : {failed:'frame not loaded'};
+      });
       console.log('PRODUCTION NUR VISUAL DIAGNOSTIC', JSON.stringify({outer,inner:styles}));
     } catch(error){ console.log('PRODUCTION NUR DIAGNOSTIC SKIPPED', String(error)); }
     finally { await nurPage.close(); }

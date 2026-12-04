@@ -4,7 +4,7 @@ const waveTrial = trialDesign === 'waves' || trialDesign === 'arcs';
 if (waveTrial) document.documentElement.dataset.nurWaves = trialDesign;
 
 import { mountTurkishDateTime } from '../booking-date-time.mjs?v=turkish-schedule-20261116';
-import { AutomaticVoice, activateVoiceAudio } from './automatic-voice.mjs?v=automatic-20261118';
+import { AutomaticVoice, activateVoiceAudio } from './automatic-voice.mjs?v=voice-withdrawal-v1';
 
 const CONTACT = Object.freeze({ displayPhone: '0537 742 36 71', email: 'hamdihajiali76@gmail.com' });
 const SERVICES = Object.freeze({
@@ -157,7 +157,9 @@ class CustomerVoice {
       const openOrder = service => { this.stop(false); this.onOrder(service); };
       await new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error('connection-timeout')), 15000);
-        socket.addEventListener('open', () => socket.send(JSON.stringify({ setup: { model: config.model } })));
+        socket.addEventListener('open', () => {
+          if (run === this.run && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ setup: { model: config.model } }));
+        });
         socket.addEventListener('message', async event => {
           if (run !== this.run) return;
           try {
@@ -530,6 +532,7 @@ class OrderAssistant {
       this.el('voice-notice').hidden = !showStart;
       this.el('repeat').hidden = Boolean(this.stream);
     }
+    this.el('withdraw-voice').hidden = !(this.voiceStarting || this.stream);
     this.dialog.dataset.phase = phase;
     this.el('status').textContent = message || '';
     this.onState?.(phase === 'listening' ? 'listening' : phase === 'speaking' ? 'speaking' : 'ready');
@@ -611,18 +614,19 @@ class OrderAssistant {
     const options = orderServiceKeys.map((key,i)=>'<option value="'+key+'">'+services[i]+'</option>').join('');
     const channels = orderChannels.filter(key=>this.channels[key])
       .map(key=>'<option value="'+key+'">'+this.channelLabel(key)+'</option>').join('');
-    const emailNotice = this.channels.email
-      ? (tr ? ' Web3Forms e-posta taleplerini 7 gün saklar.' : ' يحتفظ Web3Forms بتفاصيل طلبات البريد 7 أيام.')
-      : '';
-    const intro = inline ? serviceLabel || '' : typed && serviceLabel ? serviceLabel+' · '+c.typedIntro+emailNotice : c.intro;
-    const voiceNoticeText = (inline ? c.inlinePrivacy : c.privacy)+emailNotice;
+    const privacyCopy = copy[this.language];
+    const emailNotice = this.channels.email ? ' '+privacyCopy.bookingEmailPrivacy : '';
+    const bookingPrivacy = privacyCopy.bookingDataPrivacy+emailNotice+' '+privacyCopy.privacyContact;
+    const intro = inline ? serviceLabel || '' : typed && serviceLabel ? serviceLabel+' · '+c.typedIntro : c.intro;
+    const voiceNoticeText = inline ? c.inlinePrivacy : c.privacy;
     const voiceNotice = '<p id="order-voice-notice" class="dialog-alert">'+voiceNoticeText+'</p>';
-    const privacy = inline ? '<details class="order-privacy"><summary>'+(tr ? 'Gizlilik' : 'الخصوصية')+'</summary>'+voiceNotice+'</details>' : voiceNotice;
+    const privacy = inline ? '<details class="order-privacy" open><summary>'+(tr ? 'Gizlilik' : 'الخصوصية')+'</summary>'+voiceNotice+'</details>' : voiceNotice;
+    const voiceConsent = '<label class="check-label"><input type="checkbox" id="order-voice-consent"><span>'+(tr ? 'Sesli çekim talebi için mikrofon sesimin Cloudflare tarafından metne dönüştürülmesine ve bu amaçla işlenmesine açık rıza veriyorum.' : 'أوافق صراحةً على معالجة صوت الميكروفون وتحويله إلى نص عبر Cloudflare لغرض إعداد طلب التصوير الصوتي.')+'</span></label>';
     const voiceStart = '<button type="button" class="button primary" id="order-start" aria-describedby="order-voice-notice">'+c.start+'</button>';
     const typedButton = '<button type="button" class="'+(inline ? 'button order-write' : 'text-link')+'" id="order-typed">'+c.typed+'</button>';
     const consent = '<section id="order-consent">'+(inline
-      ? '<div class="order-mode-actions">'+voiceStart+typedButton+'</div>'+privacy
-      : privacy+voiceStart+typedButton)+'</section>';
+      ? privacy+voiceConsent+'<div class="order-mode-actions">'+voiceStart+typedButton+'</div>'
+      : privacy+voiceConsent+voiceStart+typedButton)+'</section>';
     const whenInput = '<input name="when" maxlength="160">';
     const schedule = inline
       ? '<div data-order-field="when"><div class="order-schedule">'+
@@ -635,7 +639,9 @@ class OrderAssistant {
       '<div class="order-avatar" aria-hidden="true"><div class="orb"><div class="orb-shine"></div>'+
         '<div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>',
       '<h2 id="order-title">'+(inline ? (tr ? 'Çekim talebi' : 'طلب جلسة') : c.title)+'</h2>'+(intro ? '<p class="order-service-name">'+intro+'</p>' : ''),
+      '<p id="order-data-notice">'+bookingPrivacy+'</p>',
       '<p id="order-status" role="status" aria-live="polite"></p>',
+      '<button type="button" class="button secondary voice-withdrawal" id="order-withdraw-voice" hidden>'+copy[this.language].withdrawVoice+'</button>',
       inline ? '<p id="order-spoken-name" hidden></p>' : '',
       inline ? '' : consent,
       '<form id="order-form" hidden><p id="order-question" class="order-question" aria-live="polite"></p>',
@@ -659,6 +665,23 @@ class OrderAssistant {
       if (orderFields[this.stage] === 'name') this.clearNameError();
       this.onPromptRequested?.();
       this.start(true);
+    };
+    this.el('withdraw-voice').onclick = () => {
+      if (this.voiceStarting) {
+        this.run++;
+        this.starting = this.voiceStarting = false;
+        this.el('start').disabled = this.el('typed').disabled = false;
+      }
+      automaticVoice.revoke();
+      this.el('voice-consent').checked = false;
+      this.cancelRecording();
+      this.stopPrompt();
+      this.setPhase('idle',copy[this.language].voiceWithdrawn);
+      const nextControl = this.el('form').hidden || this.inline ? this.el('start') : this.el('next');
+      nextControl.focus();
+    };
+    this.el('voice-consent').onchange = () => {
+      if (!this.el('voice-consent').checked && (this.voiceStarting || this.stream)) this.el('withdraw-voice').click();
     };
     this.el('typed').onclick = () => {
       if (!inline) {
@@ -755,7 +778,13 @@ class OrderAssistant {
 
   async start(withVoice) {
     if (this.starting) return;
+    if (withVoice && !this.el('voice-consent').checked) {
+      this.setPhase('idle',this.language === 'tr' ? 'Sesli talep için ayrı ses işleme onayını işaretleyin. Yazarak da devam edebilirsiniz.' : 'للحجز الصوتي، حدّد الموافقة المستقلة على معالجة الصوت. يمكنك أيضاً المتابعة كتابة.');
+      this.el('voice-consent').focus();
+      return;
+    }
     this.starting = true;
+    this.voiceStarting = withVoice;
     this.el('start').disabled = this.el('typed').disabled = true;
     const run = this.run;
     try {
@@ -786,7 +815,8 @@ class OrderAssistant {
       this.setPhase('idle',this.sessionMessage(error));
     } finally {
       if (run === this.run) {
-        this.starting = false;
+        this.starting = this.voiceStarting = false;
+        this.el('withdraw-voice').hidden = !this.stream;
         this.el('start').disabled = this.el('typed').disabled = false;
       }
     }
@@ -890,7 +920,7 @@ class OrderAssistant {
   }
 
   async prepareMicrophone() {
-    if (!this.canRecord()) return false;
+    if (!this.el('voice-consent').checked || !this.canRecord()) return false;
     const run = this.run, capture = ++this.captureRun;
     const current = ()=>run === this.run && capture === this.captureRun && !document.hidden && this.dialog.open;
     let resumeTimer;
@@ -1184,7 +1214,7 @@ class OrderAssistant {
 
   close() {
     this.run++;
-    this.starting = false;
+    this.starting = this.voiceStarting = false;
     this.repeats = 0;
     this.cancelRecording();
     this.stopPrompt();
@@ -1314,6 +1344,20 @@ const show = dialog => { if (!dialog.open) { if (dialog.showModal) dialog.showMo
 const hide = dialog => { if (dialog.close) dialog.close(); else dialog.removeAttribute('open'); };
 Object.assign(copy.ar,{queued:'نور مشغولة حالياً. دورك في الانتظار:', 'queue-unavailable':'طابور المحادثات ممتلئ أو انتهت مدة الانتظار. يمكنك المحاولة لاحقاً أو طلب موعد.'});
 Object.assign(copy.tr,{queued:'Nur şu anda meşgul. Sıranız:', 'queue-unavailable':'Görüşme sırası dolu veya bekleme süresi sona erdi. Daha sonra deneyebilir ya da randevu talep edebilirsin.'});
+Object.assign(copy.ar,{withdrawVoice:'سحب الموافقة الصوتية',voiceWithdrawn:'سُحبت الموافقة الصوتية وتوقف الميكروفون.'});
+Object.assign(copy.tr,{withdrawVoice:'Ses iznini geri çek',voiceWithdrawn:'Ses izni geri çekildi ve mikrofon durduruldu.'});
+Object.assign(copy.ar,{
+  privacyContact:'للتواصل بشأن الخصوصية: '+CONTACT.email,
+  bookingDataPrivacy:'تُستخدم بيانات الطلب لتنسيق جلسة التصوير. قد يُحفظ رقم الطلب والخدمة والموعد المقترح في سجل الحجوزات.',
+  bookingEmailPrivacy:'تُرسل طلبات البريد عبر Web3Forms. مدة الاحتفاظ المحددة في إعدادات النموذج 7 أيام.',
+  testProviderNotice:'يطلب الاختبار عينة صوتية من Google من دون تشغيل الميكروفون.',
+});
+Object.assign(copy.tr,{
+  privacyContact:'Gizlilikle ilgili iletişim: '+CONTACT.email,
+  bookingDataPrivacy:'Talep bilgileri çekimi planlamak için kullanılır. Talep numarası, hizmet ve önerilen randevu zamanı rezervasyon kaydına eklenebilir.',
+  bookingEmailPrivacy:"E-posta talepleri Web3Forms üzerinden iletilir. Form ayarındaki saklama süresi 7 gündür.",
+  testProviderNotice:'Test, mikrofonu açmadan Google’dan bir ses örneği ister.',
+});
 function setVoiceState(state,detail) {
   lastVoiceState = state;
   const active = ['connecting', 'queued', 'listening', 'speaking', 'muted'].includes(state);
@@ -1328,6 +1372,7 @@ function setVoiceState(state,detail) {
     else orb.removeAttribute('role');
   }
   $('#call-controls').hidden = !active;
+  $('#withdraw-voice').hidden = !(automaticVoice?.hasConsent() || (active && consentMode === 'microphone'));
   // Hide the disabled start button during a live call; end/mute controls are displayed instead.
   if (consultation) $('#open-voice').hidden = active;
   $('#open-voice').disabled = active || !configured;
@@ -1391,6 +1436,7 @@ function updateConsent() {
   $('#confirm-voice').disabled = !configured || !$('#adult-check').checked || !$('#voice-check').checked;
   $('#voice-dialog-status').textContent = configured ? '' : text('voiceDisabled');
   $('[data-t="consentIntro"]').textContent = text(consentMode === 'playback' ? 'testConsentIntro' : 'consentIntro');
+  $('[data-t="providerNotice"]').textContent = text(consentMode === 'playback' ? 'testProviderNotice' : 'providerNotice')+' '+text('privacyContact');
   $('[data-t="audioConsent"]').textContent = text(consentMode === 'playback' ? 'testAudioConsent' : 'audioConsent');
   $('#confirm-voice').textContent = text(consentMode === 'playback' ? 'testStart' : 'startVoice');
   $('#mute-voice').hidden = consentMode === 'playback';
@@ -1409,6 +1455,7 @@ function setLanguage(next) {
   document.documentElement.lang = language; document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
   document.title = language === 'ar' ? 'نور | Hamdi Photography' : 'Nur | Hamdi Photography';
   document.querySelectorAll('[data-t]').forEach(el => { if (copy[language][el.dataset.t]) el.textContent = text(el.dataset.t); });
+  $('[data-t="formPrivacy"]').textContent = text('formPrivacy')+' '+text('privacyContact');
   document.querySelectorAll('[data-t-html]').forEach(el => { el.innerHTML = text(el.dataset.tHtml); });
   document.querySelectorAll('[data-placeholder]').forEach(el => { el.placeholder = text(el.dataset.placeholder); });
   document.querySelectorAll('[data-service-name]').forEach(el => { el.textContent = SERVICES[el.dataset.serviceName][language]; });
@@ -1544,6 +1591,13 @@ $('#confirm-voice').addEventListener('click', async () => {
   }
 });
 $('#skip-to-form').addEventListener('click', () => { hide(voiceDialog); openBooking(); });
+$('#withdraw-voice').addEventListener('click', () => {
+  automaticVoice.revoke();
+  voice.stop('voiceWithdrawn');
+  $('#adult-check').checked = $('#voice-check').checked = false;
+  updateConsent();
+  (consultation ? $('#orb-scene') : $('#open-voice')).focus();
+});
 $('#mute-voice').addEventListener('click', () => voice.mute()); $('#end-voice').addEventListener('click', () => voice.stop());
 voiceDialog.addEventListener('close', () => {
   if (consultation && !voice.active && !lastVoiceState) setVoiceState('ready');
