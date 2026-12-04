@@ -1339,13 +1339,13 @@ Object.assign(copy.tr,{withdrawVoice:'Ses iznini geri çek',voiceWithdrawn:'Ses 
 Object.assign(copy.ar,{
   privacyContact:'للتواصل بشأن الخصوصية: '+CONTACT.email,
   bookingDataPrivacy:'تُستخدم بيانات الطلب لتنسيق جلسة التصوير. قد يُحفظ رقم الطلب والخدمة والموعد المقترح في سجل الحجوزات.',
-  bookingEmailPrivacy:'تُرسل طلبات البريد عبر Web3Forms. يُحذف الطلب من Web3Forms بعد 7 أيام وفق إعداد النموذج.',
+  bookingEmailPrivacy:'تُرسل طلبات البريد عبر Web3Forms. مدة الاحتفاظ المحددة في إعدادات النموذج 7 أيام.',
   testProviderNotice:'يطلب الاختبار عينة صوتية من Google من دون تشغيل الميكروفون.',
 });
 Object.assign(copy.tr,{
   privacyContact:'Gizlilikle ilgili iletişim: '+CONTACT.email,
   bookingDataPrivacy:'Talep bilgileri çekimi planlamak için kullanılır. Talep numarası, hizmet ve önerilen randevu zamanı rezervasyon kaydına eklenebilir.',
-  bookingEmailPrivacy:"E-posta talepleri Web3Forms üzerinden iletilir. Form ayarı, Web3Forms kopyasını 7 gün sonra siler.",
+  bookingEmailPrivacy:"E-posta talepleri Web3Forms üzerinden iletilir. Form ayarındaki saklama süresi 7 gündür.",
   testProviderNotice:'Test, mikrofonu açmadan Google’dan bir ses örneği ister.',
 });
 function setVoiceState(state,detail) {
