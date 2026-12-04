@@ -4,27 +4,27 @@
   Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=()
 
 /
-  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'
   X-Frame-Options: DENY
 
 /index.html
-  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'
   X-Frame-Options: DENY
 
 /turkce.html
-  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'
   X-Frame-Options: DENY
 
 /tr
-  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'
   X-Frame-Options: DENY
 
 /tr/
-  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'
   X-Frame-Options: DENY
 
 /tr/index.html
-  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'
   X-Frame-Options: DENY
 
 /hamdi-ai

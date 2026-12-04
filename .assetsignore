@@ -5,6 +5,8 @@
 /.assetsignore
 /send.php
 /README.md
+/cloudflare-audit.txt
+/qa-screenshots/
 /HAMDI-AI-SETUP.md
 *.md
 *.php

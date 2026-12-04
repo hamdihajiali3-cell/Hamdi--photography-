@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { chromium } from 'playwright';
 import { AutomaticVoice } from '../../hamdi-ai/automatic-voice.mjs';
 
-const key = 'hamdi-voice-consent-v2';
+const key = 'hamdi-voice-consent-v3';
 const origin = 'https://hamdi--photography.hamdihajiali3.workers.dev';
 const root = process.cwd();
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css' };

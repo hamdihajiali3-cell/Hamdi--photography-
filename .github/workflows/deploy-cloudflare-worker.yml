@@ -52,7 +52,7 @@ jobs:
           node --check cloudflare-worker/hamdi-live.mjs
           node --check hamdi-ai/app.js
           node --check cloudflare-worker/hamdi-voice.mjs
-          node --test .github/scripts/cloudflare-status-qa.mjs .github/scripts/nur-queue-qa.mjs
+          node --test .github/scripts/cloudflare-status-qa.mjs .github/scripts/nur-queue-qa.mjs .github/scripts/https-headers-qa.mjs
       - name: Publish Worker and static assets
         uses: cloudflare/wrangler-action@v4
         with:

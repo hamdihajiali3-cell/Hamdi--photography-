@@ -304,14 +304,33 @@ async function routeRequest(request, env, ctx) {
     return env.ASSETS.fetch(request);
 }
 
+const publicHosts = new Set(['hamdiphoto.com.tr', 'www.hamdiphoto.com.tr']);
+
 export default {
   async fetch(request, env, ctx) {
-    const isApi = new URL(request.url).pathname.startsWith('/api/');
-    if (!isApi) return routeRequest(request, env, ctx);
-    try {
-      return secureApiResponse(await routeRequest(request, env, ctx));
-    } catch {
-      return secureApiResponse(json({ error: 'temporarily_unavailable' }, 503));
+    const url = new URL(request.url);
+    const publicHost = publicHosts.has(url.hostname);
+    if (publicHost && url.protocol === 'http:') {
+      url.protocol = 'https:';
+      return new Response(null, {
+        status: 308,
+        headers: { Location: url.href, 'Cache-Control': 'no-store' },
+      });
     }
+    const isApi = url.pathname.startsWith('/api/');
+    let response;
+    if (isApi) {
+      try {
+        response = secureApiResponse(await routeRequest(request, env, ctx));
+      } catch {
+        response = secureApiResponse(json({ error: 'temporarily_unavailable' }, 503));
+      }
+    } else {
+      response = await routeRequest(request, env, ctx);
+    }
+    if (!publicHost || url.protocol !== 'https:') return response;
+    const secured = new Response(response.body, response);
+    secured.headers.set('Strict-Transport-Security', 'max-age=300');
+    return secured;
   }
 };

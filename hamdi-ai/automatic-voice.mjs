@@ -1,4 +1,4 @@
-const consentKey = 'hamdi-voice-consent-v2';
+const consentKey = 'hamdi-voice-consent-v3';
 
 export class AutomaticVoice {
   constructor({ storage, canStart, showConsent, start }) {
