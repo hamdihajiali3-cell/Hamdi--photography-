@@ -26,3 +26,13 @@
 
 # Development-only React animation playground: exclude from Cloudflare published assets.
 /ui-lab/
+
+# Local editor and tooling configuration must not be publicly served.
+/.vscode/
+**/.vscode/**
+**/.npmrc
+**/.netrc
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
