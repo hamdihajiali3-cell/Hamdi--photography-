@@ -61,3 +61,17 @@ Hamdi Photography için veri sorumlusu Hamdi Haji Ali'dir.
 | Retaining copies in the mailbox and booking archive after the request is handled | Confirm a purpose and basis for each copy and period | Record the actual deletion method and period, any applicable preservation obligation, and how deletion and exceptions are checked. |
 
 These are review candidates, not confirmed bases. For each foreign recipient also document its role, destinations, onward transfers and the applicable Article 9 mechanism separately. [Act No. 6698, Articles 5 and 9](https://www.kvkk.gov.tr/Icerik/6649/Personal-Data-Protection-Law)
+
+## Studio retention schedule — selected for implementation on 4 December 2026
+
+This schedule sets an upper limit for routine booking copies. The Web3Forms setting is already verified. The mailbox and archive rules below must be implemented and verified before the public notice describes them as active.
+
+| Copy | Retention limit and start |
+| --- | --- |
+| Web3Forms submission | 7 days from submission, as configured in the form. |
+| Studio booking email and archive row | Up to 30 calendar days after the booking closes, and earlier if the copy is no longer needed. A confirmed booking closes when the studio completes delivery of the agreed work or the booking is cancelled. A declined or withdrawn inquiry closes on that decision date. |
+| Inactive inquiry without a confirmed future booking | Review after 30 calendar days from the most recent substantive contact. Close it if there is no pending action. The same 30-day maximum from closure then applies. |
+
+Keep only the specific records needed for a documented legal obligation or an active claim. Restrict their use to that purpose and record a review date. Accounting records should follow the applicable accounting policy separately from booking correspondence.
+
+Before enabling cleanup, identify the production archive and verify a reliable closure date. Test the rules on synthetic records, including an open booking, an inactive inquiry, a cancelled booking and a preserved record. Review eligible items before processing existing data. For email, account for Gmail's separate Trash stage and verify the chosen disposal method meets the stated limit. Record completion without copying the contents of customer messages. [KVKK disposal rules](https://www.kvkk.gov.tr/Icerik/6636/By-Law-on-Erasure-Destruction-or-Anonymization-of-Personal-Data) · [Gmail deletion help](https://support.google.com/mail/answer/7401?hl=en)
