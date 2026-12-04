@@ -12,7 +12,7 @@ Hamdi Photography için veri sorumlusu Hamdi Haji Ali'dir.
 - **Ses iznini geri çekme.** «Ses iznini geri çek» düğmesi mikrofonu durdurur ve varsa bu tarayıcı oturumunda hatırlanan ses iznini kaldırır. Geri çekme bundan sonraki ses işlemeyi durdurur. Daha önce aktarılan veriler için KVKK kapsamındaki haklarını kullanabilirsin.
 - **Hakların.** KVKK m.11 uyarınca verilerinin işlenip işlenmediğini öğrenebilir, işlenmişse bilgi isteyebilir, işleme amacını ve bu amaca uygun kullanılıp kullanılmadığını ve verilerin yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri öğrenebilirsin. Eksik veya yanlış verilerin düzeltilmesini, şartları oluştuğunda verilerin silinmesini veya yok edilmesini ve bu işlemlerin verilerin aktarıldığı üçüncü kişilere bildirilmesini isteyebilirsin. Münhasıran otomatik analizle aleyhine oluşan sonuca itiraz edebilir ve hukuka aykırı işleme nedeniyle uğradığın zararın giderilmesini talep edebilirsin.
 
-**Gizlilik iletişimi.** Kişisel verilerin ve haklarınla ilgili sorularını ve taleplerini hamdihajiali76@gmail.com adresinden veri sorumlusuna iletebilirsin.
+**Saklama ve gizlilik iletişimi.** Web3Forms üzerindeki çekim talebi formu, gönderimleri 7 gün sonra silmek üzere ayarlanmıştır. Bu ayar Web3Forms'taki kopya için geçerlidir. Kişisel verilerin ve haklarınla ilgili sorularını ve taleplerini hamdihajiali76@gmail.com adresinden veri sorumlusuna iletebilirsin.
 
 ## العربية
 
@@ -24,7 +24,7 @@ Hamdi Photography için veri sorumlusu Hamdi Haji Ali'dir.
 - **سحب الموافقة الصوتية.** زر «سحب الموافقة الصوتية» يوقف الميكروفون ويمحو الموافقة التي يتذكرها الموقع في جلسة المتصفح، إن وجدت. يسري السحب على المعالجة الصوتية اللاحقة. ويمكنك ممارسة حقوقك بموجب القانون بشأن البيانات التي سبق إرسالها.
 - **حقوقك.** تتيح لك المادة 11 معرفة ما إذا كانت بياناتك تعالَج، وطلب معلومات عن المعالجة، ومعرفة غرضها وما إذا كانت البيانات تُستخدم وفقه، ومعرفة الجهات التي تُنقل إليها داخل تركيا أو خارجها. يمكنك طلب تصحيح البيانات الناقصة أو الخاطئة، ومحوها أو إتلافها عند تحقق الشروط، وطلب إبلاغ الجهات المستلمة بهذه الإجراءات. ويمكنك الاعتراض على نتيجة تضر بك ونشأت حصرًا عن تحليل آلي، وطلب التعويض عن الضرر الناجم عن معالجة تخالف القانون.
 
-**التواصل بشأن الخصوصية.** يمكنك التواصل مع المسؤول عن معالجة البيانات بشأن بياناتك وحقوقك على البريد hamdihajiali76@gmail.com.
+**الاحتفاظ والتواصل بشأن الخصوصية.** نموذج طلب التصوير في Web3Forms مضبوط على حذف الطلبات بعد 7 أيام. يسري هذا الإعداد على النسخة الموجودة في Web3Forms. يمكنك التواصل مع المسؤول عن معالجة البيانات بشأن بياناتك وحقوقك على البريد hamdihajiali76@gmail.com.
 
 ## Review evidence — 4 December 2026
 
@@ -39,7 +39,7 @@ Hamdi Photography için veri sorumlusu Hamdi Haji Ali'dir.
 
 - **Google Gemini API.** Google says unpaid-service inputs and responses may be used to improve products and may be reviewed by humans. Google also documents 55 days of abuse-monitoring retention for the categories it lists. That period does not establish a deletion deadline for all Live audio or unpaid-service improvement processing. Verify billing/data-use status, geographic availability and account settings. The branch flag indicates intended free-tier use, and public pilot status does not verify billing. [Gemini API terms](https://aistudio.google.com/docs/terms) · [Abuse monitoring](https://aistudio.google.com/docs/usage-policies)
 - **Cloudflare.** Workers AI states standard stateless inference inputs and outputs are retained only as long as needed to serve the request, subject to its stated exceptions, and aren't used for training. That statement covers the inference service and does not establish retention for Worker logs, Durable Objects, exports or archived records. Workers Logs separately documents up to seven days for its built-in log store. [Workers AI data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/) · [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
-- **Web3Forms and mailbox.** The privacy policy and pricing document retained submissions and configurable retention. Its older FAQ describes forwarding without storing submissions. Neither verifies seven days for this studio. Inspect the form/key configuration, enabled destinations and deletion, and separately verify the studio mailbox and any archive retention. [Privacy policy](https://web3forms.com/privacy) · [Pricing and retention settings](https://web3forms.com/pricing) · [Legacy FAQ](https://docs.web3forms.com/getting-started/faq)
+- **Web3Forms and mailbox.** On 4 December 2026, the authenticated settings for the Hamdi Photography booking form showed a seven-day deletion period under Advanced Options and hamdihajiali76@gmail.com as the single notification recipient. The dashboard indicated a Free plan. This establishes the configured retention for the Web3Forms copy. The mailbox and Apps Script archive have separate retention policies that still require verification. [Privacy policy](https://web3forms.com/privacy) · [Pricing and retention settings](https://web3forms.com/pricing)
 
 ## Release checklist
 
