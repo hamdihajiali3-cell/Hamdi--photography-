@@ -5,13 +5,16 @@ export class AutomaticVoice {
     Object.assign(this, { storage, canStart, showConsent, start });
     this.pending = false;
     this.acceptedHere = false;
+    this.revokedHere = false;
   }
   hasConsent() {
+    if (this.revokedHere) return false;
     if (this.acceptedHere) return true;
     try { return this.storage()?.getItem(consentKey) === 'adult-and-audio'; }
     catch { return false; }
   }
   revoke() {
+    this.revokedHere = true;
     this.acceptedHere = false;
     try { this.storage()?.removeItem(consentKey); } catch {}
   }
@@ -22,6 +25,7 @@ export class AutomaticVoice {
   }
   accept(adult, audio) {
     if (adult !== true || audio !== true || !this.canStart()) return false;
+    this.revokedHere = false;
     this.acceptedHere = true;
     try { this.storage()?.setItem(consentKey, 'adult-and-audio'); } catch {}
     return this.begin();

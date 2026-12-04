@@ -17,7 +17,7 @@ function staticChecks() {
   for (const nurPage of ['hamdi-ai/index.html', 'hamdi-ai/assistant.html', 'hamdi-ai/booking.html']) {
     const html = fs.readFileSync(nurPage, 'utf8');
     assert(!html.includes('ملاحظة صاحب المعاينة'), 'No preview owner note in ' + nurPage);
-    const expectedApp = nurPage.endsWith('/assistant.html') ? 'app.js?v=nur-waves-default-v3' : 'app.js?v=nur-queue-20261129';
+    const expectedApp = 'app.js?v=voice-withdrawal-v1';
     assert(html.includes(expectedApp), 'Nur copy cache-buster is updated: ' + nurPage);
   }
   for (const prefix of ['', 'tr/']) {

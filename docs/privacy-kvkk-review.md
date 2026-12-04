@@ -1,27 +1,43 @@
 # KVKK ve gizlilik / الخصوصية وحماية البيانات
-**TASLAK — yayımlanamaz / مسودة غير جاهزة للنشر**
+
+**Yayımlanmamış metin / مسودة غير منشورة.** The two notice texts below contain verified facts, but the missing items in the release checklist must be resolved before publishing an Article 10 notice.
 
 ## Türkçe
-Veri sorumlusu: Hamdi Haji Ali (Hamdi Photography); [başvuru adresi doğrulanacak].
-Hamdi Photography sitesi, talep edilen fotoğraf hizmetleri hakkında bilgi vermek, sesli asistanı çalıştırmak, rezervasyon taleplerini iletmek ve hizmet güvenliğini sağlamak amacıyla kişisel veri işleyebilir.
-İşlenen veri kategorileri: kullanıcının ilettiği ses ve mesajlar, rezervasyon ve iletişim bilgileri, oturum ve güvenlik verileri (IP dahil). Veriler internet sitesi, mikrofon ve rezervasyon akışı üzerinden elektronik olarak toplanabilir.
-Alıcılar: kodda Cloudflare, Google Gemini, Web3Forms ve isteğe bağlı WhatsApp, Bland AI ve Google Apps Script entegrasyonları bulunur. Etkin alıcılar, işleme amaçları ve yurt dışı aktarım mekanizmaları yayımdan önce doğrulanmalıdır.
-Hukuki sebepler: her işlem için KVKK m.5 ve gerekiyorsa m.6 kapsamında uygun sebep belirlenmelidir. İsteğe bağlı ses işleme için gereken onay, aydınlatmadan ayrı alınmalıdır. Yurt dışı aktarımı için m.9 şartları ayrıca değerlendirilmelidir.
-Saklama: [her veri kategorisi ve sağlayıcı için süre ve silme yöntemi doğrulanacak].
-KVKK m.11 kapsamında veri işlenip işlenmediğini öğrenme, bilgi isteme, amacı ve alıcıları öğrenme, düzeltme, şartları varsa silme/yok etme ve üçüncü kişilere bildirim isteme, münhasıran otomatik analiz sonucu aleyhe çıkan sonuca itiraz ve kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme hakları bulunmaktadır. Başvuru kanalı: [doğrulanacak].
+
+Hamdi Photography için veri sorumlusu Hamdi Haji Ali'dir.
+
+- **Nur ile sesli görüşme.** Fotoğraf hizmetleri hakkında genel bilgi almak için isteğe bağlı olarak mikrofonunu açabilirsin. Görüşmedeki ses Google Gemini Live'a iletilir. Görüşme iki dakikayla sınırlıdır. Adını, telefon numaranı veya kişisel talep ayrıntılarını konuşmada paylaşma.
+- **Çekim talebi.** Seçtiğin hizmeti, adını, iletişim bilgilerini ve eklediğin randevu ayrıntılarını talebini stüdyoya iletmek ve çekimi planlamak için kullanırız. Sesle yanıt vermeyi seçersen Cloudflare Workers AI, yanıtlarını yazıya dönüştürür. Yazılı olarak da devam edebilirsin. Stüdyo e-posta kanalında talebi iletmek için Web3Forms kullanılır. Gmail'de taslak açma seçeneğinde hazırlanan ayrıntılar Gmail'e aktarılır ve mesajı sen gönderirsin. Talep stüdyo onayıyla kesinleşir.
+- **Ses iznini geri çekme.** «Ses iznini geri çek» düğmesi mikrofonu durdurur ve varsa bu tarayıcı oturumunda hatırlanan ses iznini kaldırır. Geri çekme bundan sonraki ses işlemeyi durdurur. Daha önce aktarılan veriler için KVKK kapsamındaki haklarını kullanabilirsin.
+- **Hakların.** KVKK m.11 uyarınca verilerinin işlenip işlenmediğini öğrenebilir, işlenmişse bilgi isteyebilir, işleme amacını ve bu amaca uygun kullanılıp kullanılmadığını ve verilerin yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri öğrenebilirsin. Eksik veya yanlış verilerin düzeltilmesini, şartları oluştuğunda verilerin silinmesini veya yok edilmesini ve bu işlemlerin verilerin aktarıldığı üçüncü kişilere bildirilmesini isteyebilirsin. Münhasıran otomatik analizle aleyhine oluşan sonuca itiraz edebilir ve hukuka aykırı işleme nedeniyle uğradığın zararın giderilmesini talep edebilirsin.
 
 ## العربية
-المسؤول عن البيانات: Hamdi Haji Ali (Hamdi Photography)؛ [عنوان تقديم الطلبات بحاجة إلى تأكيد].
-قد يعالج موقع Hamdi Photography البيانات لتقديم معلومات عن خدمات التصوير وتشغيل المساعد الصوتي وإرسال طلبات الحجز وحماية الخدمة.
-فئات البيانات: الصوت والرسائل التي يقدمها المستخدم، معلومات التواصل والحجز، وبيانات الجلسة والأمان بما فيها عنوان IP. قد تجمع إلكترونياً عبر الموقع والميكروفون ومسار الحجز.
-الجهات المستلمة: يتضمن الكود تكاملات مع Cloudflare وGoogle Gemini وWeb3Forms، وتكاملات اختيارية مع WhatsApp وBland AI وGoogle Apps Script. يجب تأكيد الجهات الفعالة وأغراض المعالجة وآليات النقل الدولي قبل النشر.
-الأساس القانوني: يحدد لكل عملية وفق المادتين 5 و6 عند الاقتضاء، وتفصل الموافقة اللازمة على الصوت الاختياري عن بيان الإحاطة. يراجع النقل الدولي وفق المادة 9.
-الاحتفاظ: [تأكيد المدد وآليات الحذف لكل فئة ومزود].
-وفق المادة 11 يحق لصاحب البيانات معرفة ما إذا كانت تعالج وطلب معلومات عنها ومعرفة الغرض والجهات المستلمة وطلب التصحيح والحذف عند تحقق شروطه وإبلاغ الجهات المستلمة والاعتراض على النتائج الضارة الناتجة حصراً عن التحليل الآلي وطلب التعويض عن المعالجة المخالفة للقانون. قناة الطلبات: [بحاجة إلى تأكيد].
 
-## Release gate
-- Confirm controller identity, contact, active providers, retention, legal bases and international transfer safeguards.
-- Inventory cookies and local storage before deciding on consent controls.
-- Separate notice from optional consent; link both languages before microphone activation and booking.
-- Verify deployed headers and test voice and booking without production customer data.
-- Obtain legal review before publishing. No compliance guarantee.
+حمّدي حاجي علي (Hamdi Haji Ali) هو المسؤول عن معالجة البيانات لدى Hamdi Photography.
+
+- **المحادثة الصوتية مع نور.** يمكنك تشغيل الميكروفون اختياريًا لطرح أسئلة عامة عن خدمات التصوير. يُرسل صوت المحادثة إلى Google Gemini Live. مدة المحادثة دقيقتان كحد أقصى. تجنّب مشاركة اسمك أو رقم هاتفك أو تفاصيل طلبك الشخصية في هذه المحادثة.
+- **طلب جلسة تصوير.** نستخدم الخدمة المختارة والاسم ومعلومات التواصل وتفاصيل الموعد التي تضيفها لإيصال طلبك إلى الاستوديو وتنسيق الجلسة. عند اختيار الإجابة بالصوت، تحوّل خدمة Cloudflare Workers AI إجاباتك إلى نص. ويمكنك المتابعة كتابةً. تستخدم قناة البريد خدمة Web3Forms لإيصال الطلب إلى الاستوديو. عند اختيار فتح مسودة في Gmail، تنتقل التفاصيل التي جهّزتها إلى Gmail وترسل الرسالة بنفسك. يؤكد الاستوديو الموعد بعد استلام الطلب.
+- **سحب الموافقة الصوتية.** زر «سحب الموافقة الصوتية» يوقف الميكروفون ويمحو الموافقة التي يتذكرها الموقع في جلسة المتصفح، إن وجدت. يسري السحب على المعالجة الصوتية اللاحقة. ويمكنك ممارسة حقوقك بموجب القانون بشأن البيانات التي سبق إرسالها.
+- **حقوقك.** تتيح لك المادة 11 معرفة ما إذا كانت بياناتك تعالَج، وطلب معلومات عن المعالجة، ومعرفة غرضها وما إذا كانت البيانات تُستخدم وفقه، ومعرفة الجهات التي تُنقل إليها داخل تركيا أو خارجها. يمكنك طلب تصحيح البيانات الناقصة أو الخاطئة، ومحوها أو إتلافها عند تحقق الشروط، وطلب إبلاغ الجهات المستلمة بهذه الإجراءات. ويمكنك الاعتراض على نتيجة تضر بك ونشأت حصرًا عن تحليل آلي، وطلب التعويض عن الضرر الناجم عن معالجة تخالف القانون.
+
+## Review evidence — 4 December 2026
+
+| Entry point | Verified behavior |
+| --- | --- |
+| Arabic and Turkish homepages | Open the embedded Nur or service booking iframe. The standalone Nur pages expose their own microphone consent dialog and an output-only test. The separate voice-check page plays samples without opening a microphone. |
+| Consultation | The Worker supplies a short-lived token and manages admission. The browser streams microphone audio directly to Gemini Live; reply transcript is displayed in page memory. Production GET /api/status reported configured, 120 seconds, and pilot mode. |
+| Guided booking | Production GET /api/order/status reported voice and email enabled, SMS and WhatsApp delivery disabled. The Worker calls Workers AI Whisper for recorded answers. A spoken delivery selection can trigger automatic submission after the remaining answers; the typed route has an explicit send button. Branch configuration selects Web3Forms for email; the public status omits the provider account and settings. |
+| Manual booking | Fallback form builds a message locally for copying or opening in Gmail. Homepages also expose studio contact links. The Gmail compose option includes the prepared text in the link to Google. |
+| Optional or legacy server routes | Code includes Twilio/Meta order delivery, FormSubmit or signed email webhook delivery, an optional Apps Script archive (order ID, service and proposed date), and Bland AI callback. These integrations need independent deployment confirmation. Public status alone cannot establish whether callback or archive settings exist. |
+| Browser storage and security | Repository code uses local storage for locale/theme and session storage for consultation consent, language handoffs and booking-status cache. Worker guards process request information including IP-derived rate-limit identifiers and session state. Expiry caps use, and does not by itself establish a deletion deadline. External fonts and production cookie/log settings require verification for the full site notice. |
+
+- **Google Gemini API.** Google says unpaid-service inputs and responses may be used to improve products and may be reviewed by humans. Google also documents 55 days of abuse-monitoring retention for the categories it lists. That period does not establish a deletion deadline for all Live audio or unpaid-service improvement processing. Verify billing/data-use status, geographic availability and account settings. The branch flag indicates intended free-tier use, and public pilot status does not verify billing. [Gemini API terms](https://aistudio.google.com/docs/terms) · [Abuse monitoring](https://aistudio.google.com/docs/usage-policies)
+- **Cloudflare.** Workers AI states standard stateless inference inputs and outputs are retained only as long as needed to serve the request, subject to its stated exceptions, and aren't used for training. That statement covers the inference service and does not establish retention for Worker logs, Durable Objects, exports or archived records. Workers Logs separately documents up to seven days for its built-in log store. [Workers AI data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/) · [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
+- **Web3Forms and mailbox.** The privacy policy and pricing document retained submissions and configurable retention. Its older FAQ describes forwarding without storing submissions. Neither verifies seven days for this studio. Inspect the form/key configuration, enabled destinations and deletion, and separately verify the studio mailbox and any archive retention. [Privacy policy](https://web3forms.com/privacy) · [Pricing and retention settings](https://web3forms.com/pricing) · [Legacy FAQ](https://docs.web3forms.com/getting-started/faq)
+
+## Release checklist
+
+- Article 10 requires notice at collection covering the controller and representative if applicable, specific purposes, recipient groups and transfer purposes, method and legal basis, and Article 11 rights. Deliver it before microphone capture or booking data collection, separately from optional voice consent. Document when it is presented. [Act No. 6698](https://www.kvkk.gov.tr/Icerik/6649/Personal-Data-Protection-Law) · [Notice communiqué](https://www.kvkk.gov.tr/Icerik/6637/Communique-On-Principles-And-Procedures-To-Be-Followed-In-Fullfillment-Of-The-Obligation-To-Inform)
+- Confirm the Article 5 basis separately for optional voice, booking and security processing. Assess Article 6 if special-category data is involved. Confirm production recipients and countries and document the Article 9 mechanism per transfer, including the five-business-day notification if using the statutory standard contract. Routine foreign transfers require an applicable mechanism; a microphone checkbox alone does not establish one. [Act No. 6698](https://www.kvkk.gov.tr/Icerik/6649/Personal-Data-Protection-Law)
+- Confirm a formal Article 13 request channel and handling procedure. The existing studio mailbox is a booking contact. The Authority provides for qualifying application routes and responses within 30 days at most. [Authority guidance on applications](https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/7d9f1490-cd31-43f3-9d54-d83f3d9d78a4.pdf#page=10)
+- Obtain the actual provider/dashboard settings, mailbox and archive deletion periods, and applicable agreements or safeguards. Update both notice texts from that evidence before publication. Keep the staged notice out of public assets.
