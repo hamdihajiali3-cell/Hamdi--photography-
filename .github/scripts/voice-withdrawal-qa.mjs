@@ -152,6 +152,11 @@ test('Turkish inline booking stops late permission and preserves the typed draft
     assert.equal(await body.evaluate(() => window.capture.requests), 0);
     await frame.locator('#order-form [name="name"]').fill('Test Draft');
     await body.evaluate((_, key) => sessionStorage.setItem(key, 'adult-and-audio'), key);
+    assert.equal(await frame.locator('#order-voice-consent').isChecked(), false);
+    await frame.locator('#order-start').click();
+    assert.equal(await body.evaluate(() => window.capture.requests), 0);
+    assert.equal(await frame.locator('#order-form [name="name"]').inputValue(), 'Test Draft');
+    await frame.locator('#order-voice-consent').check();
     await frame.locator('#order-start').click();
     await frame.getByRole('button', { name: 'Ses iznini geri çek' }).click();
     await body.evaluate(() => window.capture.grant());
@@ -162,6 +167,10 @@ test('Turkish inline booking stops late permission and preserves the typed draft
     assert(!calls.includes('/api/order/session'));
     assert(!calls.includes('/api/order/transcribe'));
     assert(!calls.includes('/api/order/send'));
+    assert.equal(await frame.locator('#order-voice-consent').isChecked(), false);
+    await frame.locator('#order-start').click();
+    assert.equal(await body.evaluate(() => window.capture.requests), 1);
+    await frame.locator('#order-voice-consent').check();
     await frame.locator('#order-start').click();
     assert.equal(await body.evaluate(() => window.capture.requests), 2);
   } finally { await browser.close(); }
