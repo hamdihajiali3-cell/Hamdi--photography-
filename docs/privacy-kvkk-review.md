@@ -75,3 +75,11 @@ This schedule sets an upper limit for routine booking copies. The Web3Forms sett
 Keep only the specific records needed for a documented legal obligation or an active claim. Restrict their use to that purpose and record a review date. Accounting records should follow the applicable accounting policy separately from booking correspondence.
 
 Before enabling cleanup, identify the production archive and verify a reliable closure date. Test the rules on synthetic records, including an open booking, an inactive inquiry, a cancelled booking and a preserved record. Review eligible items before processing existing data. For email, account for Gmail's separate Trash stage and verify the chosen disposal method meets the stated limit. Record completion without copying the contents of customer messages. [KVKK disposal rules](https://www.kvkk.gov.tr/Icerik/6636/By-Law-on-Erasure-Destruction-or-Anonymization-of-Personal-Data) · [Gmail deletion help](https://support.google.com/mail/answer/7401?hl=en)
+
+The repository includes a read-only retention preview. Run it from the repository root with a JSON array on standard input and the review date as a Türkiye calendar date, for example:
+
+```sh
+node .github/scripts/booking-retention-preview.mjs 2026-12-04 < synthetic-bookings.json
+```
+
+Supply only the case status (`closed`, `confirmed` or `inquiry`), the relevant calendar date (`closedOn` or `lastContactOn`), the preservation flag (`hold`) and, for an inquiry, whether an action remains pending (`pendingAction`). The preview returns input positions and classifications. It cannot access or change Gmail or Sheets. The archive's proposed session date must not substitute for a verified closure date.

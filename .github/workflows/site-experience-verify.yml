@@ -22,6 +22,7 @@ on:
       - ".github/scripts/nur-visual-qa.mjs"
       - ".github/scripts/site-experience-qa.mjs"
       - ".github/scripts/voice-withdrawal-qa.mjs"
+      - ".github/scripts/booking-retention-preview*.mjs"
       - ".github/workflows/site-experience-verify.yml"
   workflow_dispatch:
 
@@ -51,6 +52,8 @@ jobs:
         run: npx playwright install chromium
       - name: Verify voice consent withdrawal
         run: node --test .github/scripts/voice-withdrawal-qa.mjs
+      - name: Verify booking retention preview
+        run: node --test .github/scripts/booking-retention-preview.test.mjs
       - name: Exercise Arabic and Turkish desktop/phone layouts
         run: |
           python3 -m http.server 8090 --bind 127.0.0.1 > /tmp/hamdi-qa-http.log 2>&1 &
