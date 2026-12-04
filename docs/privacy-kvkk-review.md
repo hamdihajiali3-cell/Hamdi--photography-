@@ -12,6 +12,8 @@ Hamdi Photography için veri sorumlusu Hamdi Haji Ali'dir.
 - **Ses iznini geri çekme.** «Ses iznini geri çek» düğmesi mikrofonu durdurur ve varsa bu tarayıcı oturumunda hatırlanan ses iznini kaldırır. Geri çekme bundan sonraki ses işlemeyi durdurur. Daha önce aktarılan veriler için KVKK kapsamındaki haklarını kullanabilirsin.
 - **Hakların.** KVKK m.11 uyarınca verilerinin işlenip işlenmediğini öğrenebilir, işlenmişse bilgi isteyebilir, işleme amacını ve bu amaca uygun kullanılıp kullanılmadığını ve verilerin yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri öğrenebilirsin. Eksik veya yanlış verilerin düzeltilmesini, şartları oluştuğunda verilerin silinmesini veya yok edilmesini ve bu işlemlerin verilerin aktarıldığı üçüncü kişilere bildirilmesini isteyebilirsin. Münhasıran otomatik analizle aleyhine oluşan sonuca itiraz edebilir ve hukuka aykırı işleme nedeniyle uğradığın zararın giderilmesini talep edebilirsin.
 
+**Gizlilik iletişimi.** Kişisel verilerin ve haklarınla ilgili sorularını ve taleplerini hamdihajiali76@gmail.com adresinden veri sorumlusuna iletebilirsin.
+
 ## العربية
 
 حمّدي حاجي علي (Hamdi Haji Ali) هو المسؤول عن معالجة البيانات لدى Hamdi Photography.
@@ -21,6 +23,8 @@ Hamdi Photography için veri sorumlusu Hamdi Haji Ali'dir.
 - **أرشيف الطلبات.** يستخدم مسار الحجز الموجّه إعدادًا للأرشفة عبر Google Apps Script. الحقول التي يرسلها مسار الأرشفة هي رقم الطلب والخدمة والموعد المقترح.
 - **سحب الموافقة الصوتية.** زر «سحب الموافقة الصوتية» يوقف الميكروفون ويمحو الموافقة التي يتذكرها الموقع في جلسة المتصفح، إن وجدت. يسري السحب على المعالجة الصوتية اللاحقة. ويمكنك ممارسة حقوقك بموجب القانون بشأن البيانات التي سبق إرسالها.
 - **حقوقك.** تتيح لك المادة 11 معرفة ما إذا كانت بياناتك تعالَج، وطلب معلومات عن المعالجة، ومعرفة غرضها وما إذا كانت البيانات تُستخدم وفقه، ومعرفة الجهات التي تُنقل إليها داخل تركيا أو خارجها. يمكنك طلب تصحيح البيانات الناقصة أو الخاطئة، ومحوها أو إتلافها عند تحقق الشروط، وطلب إبلاغ الجهات المستلمة بهذه الإجراءات. ويمكنك الاعتراض على نتيجة تضر بك ونشأت حصرًا عن تحليل آلي، وطلب التعويض عن الضرر الناجم عن معالجة تخالف القانون.
+
+**التواصل بشأن الخصوصية.** يمكنك التواصل مع المسؤول عن معالجة البيانات بشأن بياناتك وحقوقك على البريد hamdihajiali76@gmail.com.
 
 ## Review evidence — 4 December 2026
 
@@ -41,5 +45,5 @@ Hamdi Photography için veri sorumlusu Hamdi Haji Ali'dir.
 
 - Article 10 requires notice at collection covering the controller and representative if applicable, specific purposes, recipient groups and transfer purposes, method and legal basis, and Article 11 rights. Deliver it before microphone capture or booking data collection, separately from optional voice consent. Document when it is presented. [Act No. 6698](https://www.kvkk.gov.tr/Icerik/6649/Personal-Data-Protection-Law) · [Notice communiqué](https://www.kvkk.gov.tr/Icerik/6637/Communique-On-Principles-And-Procedures-To-Be-Followed-In-Fullfillment-Of-The-Obligation-To-Inform)
 - Confirm the Article 5 basis separately for optional voice, booking and security processing. Assess Article 6 if special-category data is involved. Confirm production recipients and countries and document the Article 9 mechanism per transfer, including the five-business-day notification if using the statutory standard contract. Routine foreign transfers require an applicable mechanism; a microphone checkbox alone does not establish one. [Act No. 6698](https://www.kvkk.gov.tr/Icerik/6649/Personal-Data-Protection-Law)
-- Confirm a formal Article 13 request channel and handling procedure. The existing studio mailbox is a booking contact. The Authority provides for qualifying application routes and responses within 30 days at most. [Authority guidance on applications](https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/7d9f1490-cd31-43f3-9d54-d83f3d9d78a4.pdf#page=10)
+- The controller designated the existing studio mailbox as the privacy contact. Document which formal Article 13 application methods are available and how requests will be verified and handled. The Authority provides for qualifying application routes and responses within 30 days at most. [Authority guidance on applications](https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/7d9f1490-cd31-43f3-9d54-d83f3d9d78a4.pdf#page=10)
 - Obtain the actual provider/dashboard settings, mailbox and archive deletion periods, and applicable agreements or safeguards. Update both notice texts from that evidence before publication. Keep the staged notice out of public assets.
