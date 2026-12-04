@@ -62,6 +62,13 @@ Hamdi Photography için veri sorumlusu Hamdi Haji Ali'dir.
 
 These are review candidates, not confirmed bases. For each foreign recipient also document its role, destinations, onward transfers and the applicable Article 9 mechanism separately. [Act No. 6698, Articles 5 and 9](https://www.kvkk.gov.tr/Icerik/6649/Personal-Data-Protection-Law)
 
+## Internal procedure for privacy requests
+
+1. Record the received date, channel, scope and response deadline in a restricted case list separate from the booking archive. Use the designated studio mailbox for contact. For a formal email request, check that the sender's address was previously supplied and is on record. If it was not, provide an applicable formal route once verified, without asking the requester to send identity documents through the booking form or Nur.
+2. Verify identity and any authority to act for another person before disclosing data or applying a request to a booking. Use the booking ID to find relevant copies in the provider, mailbox and archive. Treat it as a reference, not as proof of identity.
+3. Assess the request against the right invoked and any continuing legal obligation or preservation need. For an eligible deletion, check all affected copies and record any justified exception. Log the decision and action dates without duplicating customer messages in the case list.
+4. Reply securely as soon as possible and within 30 days of receipt. Explain any refusal and retain evidence of the response. [KVKK guidance on responding to requests](https://www.kvkk.gov.tr/Icerik/6603/Obligation-to-Respond-to-the-Request-of-Data-Subject-)
+
 ## Studio retention schedule — selected for implementation on 4 December 2026
 
 This schedule sets an upper limit for routine booking copies. The Web3Forms setting is already verified. The mailbox and archive rules below must be implemented and verified before the public notice describes them as active.
@@ -103,3 +110,5 @@ node .github/scripts/booking-retention-preview.mjs 2026-12-04 --archive-tsv 2 < 
 ```
 
 Leave historical rows with missing evidence unclassified until someone verifies their status and dates. An explicit preservation hold takes precedence over closure. A preview result of `due-for-review` identifies a case for checking both copies before disposal. Match archive and mailbox records using the booking ID, and use only the status, dates and flags as preview inputs.
+
+**Recorded decision for historical rows 2–6:** closure dates could not be established from the available evidence. Do not start the 30-day countdown for those rows or substitute the proposed appointment date. Revisit a row when a delivery, cancellation, decline or withdrawal date is verified. This is a manual-review status, not a legal preservation hold or a decision to keep the data indefinitely.
