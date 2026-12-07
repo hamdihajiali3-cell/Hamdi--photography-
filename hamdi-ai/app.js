@@ -902,7 +902,7 @@ class OrderAssistant {
   }
 
   review() {
-    const automatically = Boolean(this.stream && this.automaticChannel
+    const automatically = Boolean(this.field('channel').value !== 'email' && this.stream && this.automaticChannel
       && this.automaticChannel === this.field('channel').value);
     this.automaticSubmission = automatically;
     this.stage = orderFields.length;
@@ -1151,6 +1151,21 @@ class OrderAssistant {
     const data = Object.fromEntries(new FormData(this.el('form')));
     data.contact = orderEmail(data.contact);
     Object.assign(data,{language:this.language,confirmed:true});
+    if (data.channel === 'email') {
+      this.stopPrompt();
+      const tr = this.language === 'tr';
+      const subject = tr ? 'Fotoğraf çekimi talebi' : 'طلب حجز تصوير';
+      const body = [
+        this.c.service + ': ' + (this.field('service').selectedOptions[0]?.textContent || data.service),
+        this.c.name + ': ' + data.name,
+        this.el('contact-label').textContent + ': ' + data.contact,
+        this.c.when + ': ' + (data.when || ''),
+        this.c.notes + ': ' + (data.notes || '')
+      ].join('\n');
+      this.setPhase('review', tr ? 'E-posta uygulamanızda mesajı gönderin. Henüz gönderim doğrulanmadı.' : 'أرسل الرسالة من تطبيق البريد. لم يتم تأكيد الإرسال بعد.');
+      window.location.href = 'mailto:hamdihajiali76@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      return;
+    }
     this.stopPrompt();
     this.sending = this.el('send').disabled = this.el('close').disabled = true;
     const run = this.run;
@@ -1349,13 +1364,13 @@ Object.assign(copy.tr,{withdrawVoice:'Ses iznini geri çek',voiceWithdrawn:'Ses 
 Object.assign(copy.ar,{
   privacyContact:'للتواصل بشأن الخصوصية: '+CONTACT.email,
   bookingDataPrivacy:'تُستخدم بيانات الطلب لتنسيق جلسة التصوير. قد يُحفظ رقم الطلب والخدمة والموعد المقترح في سجل الحجوزات.',
-  bookingEmailPrivacy:'تُرسل طلبات البريد عبر Web3Forms. إعداد الاحتفاظ في نموذج Web3Forms هو 7 أيام. لا يحدد هذا الإعداد مدة الاحتفاظ بنسخ البريد أو الأرشيف.',
+  bookingEmailPrivacy:'يفتح طلب الحجز في تطبيق البريد لديك، ولا يُرسل حتى تضغط إرسال.',
   testProviderNotice:'يطلب الاختبار عينة صوتية من Google من دون تشغيل الميكروفون.',
 });
 Object.assign(copy.tr,{
   privacyContact:'Gizlilikle ilgili iletişim: '+CONTACT.email,
   bookingDataPrivacy:'Talep bilgileri çekimi planlamak için kullanılır. Talep numarası, hizmet ve önerilen randevu zamanı rezervasyon kaydına eklenebilir.',
-  bookingEmailPrivacy:"E-posta talepleri Web3Forms üzerinden iletilir. Web3Forms form ayarında 7 gün seçilidir. Bu ayar e-posta veya arşiv kopyalarının saklama süresini belirlemez.",
+  bookingEmailPrivacy:"Rezervasyon talebi e-posta uygulamanızda açılır; siz gönderene kadar iletilmez.",
   testProviderNotice:'Test, mikrofonu açmadan Google’dan bir ses örneği ister.',
 });
 function setVoiceState(state,detail) {
