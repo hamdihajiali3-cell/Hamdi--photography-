@@ -59,6 +59,7 @@ export async function handleOrderRequest(request,env,ctx) {
     const enabled=ready(env)&&Boolean(env.ORDER_GUARD)&&Object.values(channels).some(Boolean);
     return json({enabled,voice:enabled,channels});
   }
+  if(path==='/api/order/send' && env.ORDER_MAIL_PROVIDER==='mailto') return json({error:'direct-email-only'},410);
   if(request.method!=='POST'||!ORDER_POST_ROUTES.has(path))return json({error:'not-found'},404);
   if(!ready(env)||!env.ORDER_GUARD)return json({error:'orders-not-configured'},503);
   if(request.headers.get('origin')!==new URL(request.url).origin||request.headers.get('sec-fetch-site')==='cross-site')return json({error:'same-origin-required'},403);
