@@ -49,25 +49,7 @@ export async function sendOrderEmail(order, id, env, fetchImpl = fetch) {
   if (order.channel !== 'email') throw new Error('wrong-delivery-channel');
   if (!mailConfigured(env)) throw new Error('mail-not-configured');
   const replyTo = !isActivationTest(order) && validEmail(order.contact) ? order.contact : '';
-  if (env.ORDER_MAIL_PROVIDER === 'web3forms') {
-    const response = await fetchImpl('https://api.web3forms.com/submit', {
-      method:'POST',headers:{'content-type':'application/json',accept:'application/json'},
-      body:JSON.stringify({access_key:env.WEB3FORMS_ACCESS_KEY,from_name:'Hamdi Photography',
-        subject:`طلب زبون جديد — Hamdi Photography — ${id.slice(0,8)}`,name:order.name,
-        message:orderEmailText(order,id),botcheck:'',
-        ...(replyTo?{email:replyTo,replyto:replyTo}:{})}),
-      signal:AbortSignal.timeout(25000)
-    });
-    let result;try { result=await response.json(); }catch { result=null; }
-    if (!response.ok || result?.success!==true) {
-      const code = response.status === 429 ? 'mail-rate-limited'
-        : response.status === 403 ? 'mail-server-rejected' : 'mail-unconfirmed';
-      const error=new Error(code);
-      error.diagnostic={status:response.status,message:String(result?.message||'non-json-provider-response').replaceAll(env.WEB3FORMS_ACCESS_KEY,'[redacted]').slice(0,180)};
-      throw error;
-    }
-    return {accepted:true,id};
-  }
+  if (env.ORDER_MAIL_PROVIDER === 'web3forms' || env.ORDER_MAIL_PROVIDER === 'mailto') throw new Error('mail-not-configured');
   if (env.ORDER_MAIL_PROVIDER === 'formsubmit') {
     const response = await fetchImpl(`https://formsubmit.co/ajax/${OWNER_EMAIL}`, {
       method:'POST', headers:{ 'content-type':'application/json', accept:'application/json' },
