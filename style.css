@@ -470,11 +470,3 @@ html[lang="ar"] .booking-faq-heading h2{letter-spacing:normal}
 }
 
 
-/* Local privacy information: no tracking or consent claims. */
-.hamdi-privacy{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:16px;z-index:80;direction:ltr;font:14px/1.6 system-ui,sans-serif;color:#f8edda}
-.hamdi-privacy summary{display:grid;place-items:center;width:48px;height:48px;list-style:none;cursor:pointer;border:1px solid #c8a66b;border-radius:10px;background:#171611e8;color:#e8c88b;font-weight:700;font-size:11px;box-shadow:0 4px 18px #0005}
-.hamdi-privacy summary::-webkit-details-marker{display:none}
-.hamdi-privacy summary:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.hamdi-privacy-panel{position:absolute;bottom:58px;left:0;width:min(320px,calc(100vw - 32px));box-sizing:border-box;padding:16px;background:#171611;border:1px solid #c8a66b;border-radius:12px;box-shadow:0 8px 24px #0006;overflow-wrap:anywhere}
-.hamdi-privacy-panel a{color:#e8c88b;text-decoration:underline}
-.hamdi-privacy-panel p{margin:8px 0}
