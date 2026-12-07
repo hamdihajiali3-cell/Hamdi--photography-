@@ -64,7 +64,7 @@
     "VOICE_SESSIONS_PER_DAY": "10000",
     "VOICE_CONCURRENT": "5",
     "ORDER_ENABLED": "true",
-    "ORDER_MAIL_PROVIDER": "web3forms",
+    "ORDER_MAIL_PROVIDER": "mailto",
     "ORDER_MAIL_ACTIVE": "true"
   },
   "ai": {
