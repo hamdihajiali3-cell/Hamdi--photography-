@@ -39,6 +39,12 @@ if (typeof document !== 'undefined') {
   const bookingError = document.querySelector('#direct-booking-error');
   const bookingContact = document.querySelector('#direct-booking-contact');
   const bookingStatus = document.querySelector('#direct-booking-status');
+  const bookingEmail = 'mailto:hamdihajiali76@gmail.com';
+  const resetBookingContact = () => {
+    bookingContact.href = bookingEmail;
+    bookingContact.textContent = language() === 'tr' ? 'E-postayla iletişime geç' : 'التواصل بالبريد الإلكتروني';
+    bookingContact.hidden = true;
+  };
   const openingAudio = document.querySelector('#direct-booking-audio');
   const bookingLoading = document.querySelector('#direct-booking-loading');
   const openingChime = new OpeningChime();
@@ -163,6 +169,7 @@ if (typeof document !== 'undefined') {
     stopOpeningAudio();
     closeModal(directBooking, 'hamdi-booking-open');
     directFrame.src = 'about:blank';
+    resetBookingContact();
     if (directTrigger?.matches('[data-service]')) directTrigger.setAttribute('aria-expanded', 'false');
     if (restoreFocus) directTrigger?.focus({ preventScroll: true });
     directTrigger = null;
@@ -181,7 +188,7 @@ if (typeof document !== 'undefined') {
     directBooking.setAttribute('aria-label', directFrame.title);
     directFallback.hidden = true;
     bookingError.hidden = true;
-    bookingContact.hidden = true;
+    resetBookingContact();
     directFallback.onclick = () => {
       closeDirectBooking({ restoreFocus: false });
       openDirectBooking(service, trigger);
@@ -276,6 +283,16 @@ if (typeof document !== 'undefined') {
         directFallback.hidden = true;
         bookingError.hidden = true;
         bookingContact.hidden = true;
+        return;
+      }
+      if (data?.type === 'hamdi-ai:booking-email-draft'
+        && Object.keys(data).length === 3
+        && (data.subject === 'Fotoğraf çekimi talebi' || data.subject === 'طلب حجز تصوير')
+        && typeof data.body === 'string' && data.body.length > 0 && data.body.length <= 2000) {
+        bookingContact.href = bookingEmail + '?subject=' + encodeURIComponent(data.subject) + '&body=' + encodeURIComponent(data.body);
+        bookingContact.textContent = language() === 'tr' ? 'E-posta taslağını aç' : 'افتح مسودة البريد';
+        bookingContact.hidden = false;
+        bookingContact.focus();
         return;
       }
       if (data?.type === 'hamdi-ai:close-booking' && Object.keys(data).length === 1) {

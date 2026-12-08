@@ -147,7 +147,7 @@ test('Turkish inline booking stops late permission and preserves the typed draft
     const body = frame.locator('body');
     const notice = frame.locator('#order-data-notice');
     await notice.waitFor();
-    assert.match(await notice.textContent(), /Web3Forms.*7 gün/);
+    assert.match(await notice.textContent(), /e-posta uygulamanızda açılır.*gönderene kadar iletilmez/i);
     assert.match(await notice.textContent(), /hamdihajiali76@gmail\.com/);
     assert.equal(await body.evaluate(() => window.capture.requests), 0);
     await frame.locator('#order-form [name="name"]').fill('Test Draft');
