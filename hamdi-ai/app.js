@@ -657,7 +657,7 @@ class OrderAssistant {
       '<label data-order-field="notes">'+c.notes+'<textarea name="notes" maxlength="500" rows="2"></textarea></label>',
       '<div class="order-step-tools" id="order-step-tools"><button type="button" class="button primary" id="order-next">'+c.next+'</button>',
       '<button type="button" class="text-link" id="order-skip">'+c.skip+'</button></div>',
-      '<p id="order-pending" hidden>'+c.pending+'</p><button type="submit" class="button primary" id="order-send" hidden>'+c.send+'</button></form>',
+      '<p id="order-pending" hidden>'+c.pending+'</p><button type="submit" class="button primary" id="order-send" hidden>'+(inline ? (this.language === 'tr' ? 'E-posta taslağını hazırla' : 'جهّز مسودة البريد') : c.send)+'</button></form>',
       '<section id="order-receipt" hidden><h3>'+c.receiptTitle+'</h3><dl id="order-summary"></dl><p>'+c.pending+'</p></section>'
     ].join('');
     this.el('close').onclick = ()=>{ if (!this.sending) this.close(); };
@@ -1162,8 +1162,13 @@ class OrderAssistant {
         this.c.when + ': ' + (data.when || ''),
         this.c.notes + ': ' + (data.notes || '')
       ].join('\n');
-      this.setPhase('review', tr ? 'E-posta uygulamanızda mesajı gönderin. Henüz gönderim doğrulanmadı.' : 'أرسل الرسالة من تطبيق البريد. لم يتم تأكيد الإرسال بعد.');
-      window.location.href = 'mailto:hamdihajiali76@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      if (inlineBooking) {
+        this.setPhase('review', tr ? 'Taslak hazır. E-posta taslağını aç düğmesine basın.' : 'المسودة جاهزة. اضغط «افتح مسودة البريد».');
+        window.parent.postMessage({type:'hamdi-ai:booking-email-draft',subject,body}, embeddedParent);
+      } else {
+        this.setPhase('review', tr ? 'E-posta uygulamanızda mesajı gönderin. Henüz gönderim doğrulanmadı.' : 'أرسل الرسالة من تطبيق البريد. لم يتم تأكيد الإرسال بعد.');
+        window.location.href = 'mailto:hamdihajiali76@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      }
       return;
     }
     this.stopPrompt();
