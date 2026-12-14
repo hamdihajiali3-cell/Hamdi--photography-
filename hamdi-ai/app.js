@@ -375,10 +375,10 @@ function isOrderCancellation(text) {
 
 const orderCopy = {
   ar:{
-    title:'طلبك مع حمدي', intro:'اختَر قناة الإرسال بصوتك. بعد اكتمال الأجوبة، المساعد يرسل الطلب تلقائيًا لحمدي ويعرض لك الملخص ورقم الطلب.',
+    title:'طلبك مع حمدي', intro:'اختَر قناة الإرسال بصوتك. بعد الإجابة، راجع الطلب وحدّد خانة قراءة إشعار الخصوصية قبل المتابعة.',
     typedIntro:'جاوب خطوة بخطوة وراجع التفاصيل قبل ما ترسل طلبك.',
     privacy:'عند بدء الحجز بالصوت، يُحوّل Cloudflare أجوبتك إلى نص. باختيار قناة الإرسال بصوتك، توافق على إرسال تفاصيل الطلب عبرها فور اكتمالها. يمكنك قول «ألغِ الطلب» قبل الإرسال.',
-    inlinePrivacy:'الصوت بيتحوّل لنص عبر Cloudflare. باختيار قناة الإرسال بصوتك، بتوافق ينبعت الطلب بعد آخر جواب. قل «ألغِ الطلب» لإيقافه.',
+    inlinePrivacy:'الصوت بيتحوّل لنص عبر Cloudflare. بعد آخر جواب، راجع الطلب وأكّد المتابعة بنفسك. قل «ألغِ الطلب» لإيقافه.',
     start:'ابدأ الحجز بالصوت', typed:'المتابعة كتابة', mute:'أوقف الميكروفون', replay:'اسمع السؤال', close:'إغلاق',
     service:'الخدمة', name:'اسمك', nameRequired:'اكتب اسمك حتى نكمّل.', channel:'قناة إرسال الطلب لحمدي', contact:'بريدك الإلكتروني', invalidEmail:'أدخل بريدًا إلكترونيًا صحيحًا حتى يقدر حمدي يتواصل معك.', when:'الموعد المقترح (اختياري)', date:'التاريخ (اختياري)', time:'الوقت (اختياري)', notes:'ملاحظات (اختياري)',
     choose:'اختر', next:'التالي', skip:'نتفق على الموعد لاحقًا', review:'راجع التفاصيل وقناة الإرسال قبل التأكيد.',
@@ -410,10 +410,10 @@ const orderCopy = {
     }
   },
   tr:{
-    title:'Hamdi ile talebin', intro:'Gönderim kanalını sesle seç. Yanıtların tamamlanınca asistan talebini otomatik gönderir, özeti ve talep numarasını gösterir.',
+    title:'Hamdi ile talebin', intro:'Gönderim kanalını sesle seç. Yanıtların bitince talebini incele ve gizlilik bilgisini okuduğunu belirt.',
     typedIntro:'Soruları sırayla yanıtla ve göndermeden önce talebini incele.',
     privacy:'Sesli talebi başlattığında Cloudflare yanıtlarını metne dönüştürür. Kanalı sesle seçtiğinde, ayrıntılar tamamlanınca o kanalla gönderilmesine izin verirsin. Gönderimden önce “talebi iptal et” diyebilirsin.',
-    inlinePrivacy:'Cloudflare sesi metne dönüştürür. Kanalı sesle seçtiğinde talep son yanıttan sonra gönderilir. Durdurmak için “talebi iptal et” de.',
+    inlinePrivacy:'Cloudflare sesi metne dönüştürür. Son yanıttan sonra talebini inceleyip kendin gönderirsin. Durdurmak için “talebi iptal et” de.',
     start:'Sesli talebi başlat', typed:'Yazarak devam et', mute:'Mikrofonu kapat', replay:'Soruyu dinle', close:'Kapat',
     service:'Hizmet', name:'Adın', nameRequired:'Devam etmek için adını yaz.', channel:'Talebin Hamdi’ye iletileceği kanal', contact:'E-posta adresin', invalidEmail:'Hamdi’nin sana ulaşabilmesi için geçerli bir e-posta adresi gir.', when:'Önerilen zaman (isteğe bağlı)', date:'Tarih (isteğe bağlı)', time:'Saat (isteğe bağlı)', notes:'Notlar (isteğe bağlı)',
     choose:'Seç', next:'İleri', skip:'Zamanı sonra kararlaştıralım', review:'Onaylamadan önce ayrıntıları ve gönderim kanalını incele.',
@@ -1452,8 +1452,8 @@ if (!consultation) orderAssistant.configure().then(enabled => {
     window.parent.postMessage({type:'hamdi-ai:booking-warm'}, embeddedParent);
     return;
   }
-  Object.assign(copy.ar, { voiceDescription:'اطلب جلستك بالصوت. المساعد يسمع أجوبتك ويرسل الطلب تلقائيًا عبر القناة التي تختارها بصوتك.', bookingAction:'احجز طلب عبر المساعد ↙' });
-  Object.assign(copy.tr, { voiceDescription:'Çekim talebini sesle hazırla. Asistan yanıtlarını dinler ve talebini sesle seçtiğin kanalla otomatik gönderir.', bookingAction:'Asistanla çekim talebi ↘' });
+  Object.assign(copy.ar, { voiceDescription:'اطلب جلستك بالصوت. المساعد يسمع أجوبتك ويعرض الطلب للمراجعة قبل الإرسال.', bookingAction:'احجز طلب عبر المساعد ↙' });
+  Object.assign(copy.tr, { voiceDescription:'Çekim talebini sesle hazırla. Asistan yanıtlarını dinler ve göndermeden önce talebini incelemene imkân verir.', bookingAction:'Asistanla çekim talebi ↘' });
   $('[data-t="voiceDescription"]').textContent = text('voiceDescription');
   $('.voice-booking').textContent = text('bookingAction');
   if (bookingService) orderAssistant.open(bookingService, { typed: true, inline: inlineBooking });
