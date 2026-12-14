@@ -452,14 +452,14 @@ function bookingDisclosure(tr, voice) {
   title.textContent = tr ? 'KVKK · Talep bilgileri ve haklarınız' : 'KVKK · بيانات الحجز وحقوقك';
   panel.append(title);
   const lines = tr ? [
-    'Hamdi Photography • Çekim talepleri için bilgilendirme. Veri sorumlusunun yasal kimliği ve yurt dışı aktarım koşulları henüz doğrulanmamıştır.',
+    'Hamdi Photography • Çekim taleplerinde veri sorumlusu Hamdi Hacıali’dir. Yurt dışına veri aktarım koşulları henüz doğrulanmamıştır.',
     'Hizmet seçiminiz, adınız, e-posta adresiniz ve isteğe bağlı tarih, saat ve notlarınız elektronik ortamda bir e-posta taslağına eklenir. Taslağı açtığınızda posta uygulamanız bu içeriği işleyebilir. Mesajı gönderdiğinizde talebiniz Gmail üzerinden stüdyoya ulaşır.',
     'Talebinizi yanıtlamak ve çekim zamanını planlamak için sözleşmenin kurulmasıyla doğrudan ilgili ve gerekli bilgiler bakımından Kanun’un 5/2-c maddesi uygulanabilir. Notlara kimlik, sağlık veya ödeme bilgisi eklemeyin.',
     'Siteyi sunan Cloudflare, IP adresi ve teknik istek bilgilerini işleyebilir. Gmail ve Cloudflare hizmetlerinde yurt dışında işleme söz konusu olabilir.' + (voice ? ' Sesli girişi seçip ayrıca izin verirseniz sesiniz metne dönüştürülmek üzere Cloudflare’a iletilir. Yazarak da devam edebilirsiniz.' : ''),
     '6698 sayılı Kanun’un 11. maddesi kapsamında verilerinizin işlenip işlenmediğini öğrenebilir, bilgi isteyebilir, işleme amacını ve amaca uygun kullanımı sorgulayabilir, yurt içindeki ve dışındaki alıcıları öğrenebilirsiniz. Eksik veya yanlış verilerin düzeltilmesini, şartları varsa silinmesini veya yok edilmesini ve bu işlemlerin alıcılara bildirilmesini isteyebilirsiniz. Yalnızca otomatik analizle aleyhinize çıkan sonuca itiraz edebilir, hukuka aykırı işleme nedeniyle uğradığınız zararın giderilmesini talep edebilirsiniz.',
     'İletişim ve başvuru yöntemleri hakkında bilgi için '+CONTACT.email+'. Okuma kutusu pazarlama veya yurt dışına aktarım izni değildir.'
   ] : [
-    'Hamdi Photography • معلومات طلب التصوير. لم تُؤكَّد بعد الهوية القانونية للمسؤول عن البيانات وشروط نقلها خارج تركيا.',
+    'Hamdi Photography • المسؤول عن بيانات طلبات التصوير هو Hamdi Hacıali. لم تُؤكَّد بعد شروط نقل البيانات خارج تركيا.',
     'تُضاف الخدمة والاسم والبريد الإلكتروني والموعد والملاحظات الاختيارية إلى مسودة إلكترونية. قد يعالج تطبيق البريد هذه البيانات عند فتح المسودة. تصل الرسالة إلى الاستوديو عبر Gmail عندما ترسلها بنفسك.',
     'الغرض هو الرد على طلبك وتنسيق موعد التصوير. قد تنطبق المادة 5/2-c من القانون 6698 على المعلومات الضرورية المرتبطة مباشرة بإبرام العقد. تجنّب كتابة بيانات الهوية أو الصحة أو الدفع.',
     'قد تعالج Cloudflare عنوان الإنترنت ومعلومات الاتصال التقنية لتشغيل الموقع. قد تعالج Gmail وCloudflare البيانات خارج تركيا.' + (voice ? ' إذا اخترت الإدخال الصوتي ووافقت عليه بشكل منفصل، يُرسل الصوت إلى Cloudflare لتحويله إلى نص. يمكنك المتابعة كتابةً.' : ''),
