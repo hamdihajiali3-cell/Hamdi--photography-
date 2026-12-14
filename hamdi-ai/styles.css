@@ -1044,3 +1044,9 @@ html[data-nur-waves="arcs"][data-voice-state=speaking] .nur-live-waves::after {
   background:rgba(250,247,242,.9);
   color:#342819;
 }
+
+#order-form .kvkk-read, #booking-form .kvkk-read{display:block!important;grid-column:1/-1;width:100%;margin:12px 0;font-size:15px;line-height:1.5;color:inherit;text-align:start}
+.kvkk-read summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.kvkk-read p{overflow-wrap:anywhere;font-size:14px}
+#order-form .kvkk-read label,#booking-form .kvkk-read label{display:flex!important;align-items:center;gap:10px;min-height:44px;cursor:pointer;color:inherit}
+#order-form .kvkk-read input[type=checkbox],#booking-form .kvkk-read input[type=checkbox]{appearance:auto!important;width:21px!important;height:21px!important;min-height:0!important;flex:none;margin:0;padding:0;accent-color:#247751}
