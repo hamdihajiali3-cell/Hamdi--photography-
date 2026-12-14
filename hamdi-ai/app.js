@@ -375,7 +375,7 @@ function isOrderCancellation(text) {
 
 const orderCopy = {
   ar:{
-    title:'طلبك مع حمدي', intro:'اختَر قناة الإرسال بصوتك. بعد الإجابة، راجع الطلب وحدّد خانة قراءة إشعار الخصوصية قبل المتابعة.',
+    title:'طلبك مع حمدي', intro:'اختَر قناة الإرسال بصوتك. بعد الإجابة، راجع الطلب وإشعار الخصوصية قبل المتابعة.',
     typedIntro:'جاوب خطوة بخطوة وراجع التفاصيل قبل ما ترسل طلبك.',
     privacy:'عند بدء الحجز بالصوت، يُحوّل Cloudflare أجوبتك إلى نص. باختيار قناة الإرسال بصوتك، توافق على إرسال تفاصيل الطلب عبرها فور اكتمالها. يمكنك قول «ألغِ الطلب» قبل الإرسال.',
     inlinePrivacy:'الصوت بيتحوّل لنص عبر Cloudflare. بعد آخر جواب، راجع الطلب وأكّد المتابعة بنفسك. قل «ألغِ الطلب» لإيقافه.',
@@ -410,7 +410,7 @@ const orderCopy = {
     }
   },
   tr:{
-    title:'Hamdi ile talebin', intro:'Gönderim kanalını sesle seç. Yanıtların bitince talebini incele ve gizlilik bilgisini okuduğunu belirt.',
+    title:'Hamdi ile talebin', intro:'Gönderim kanalını sesle seç. Yanıtların bitince talebini ve gizlilik bilgisini incele.',
     typedIntro:'Soruları sırayla yanıtla ve göndermeden önce talebini incele.',
     privacy:'Sesli talebi başlattığında Cloudflare yanıtlarını metne dönüştürür. Kanalı sesle seçtiğinde, ayrıntılar tamamlanınca o kanalla gönderilmesine izin verirsin. Gönderimden önce “talebi iptal et” diyebilirsin.',
     inlinePrivacy:'Cloudflare sesi metne dönüştürür. Son yanıttan sonra talebini inceleyip kendin gönderirsin. Durdurmak için “talebi iptal et” de.',
@@ -457,14 +457,14 @@ function bookingDisclosure(tr, voice) {
     'Talebinizi yanıtlamak ve çekim zamanını planlamak için sözleşmenin kurulmasıyla doğrudan ilgili ve gerekli bilgiler bakımından Kanun’un 5/2-c maddesi uygulanabilir. Notlara kimlik, sağlık veya ödeme bilgisi eklemeyin.',
     'Siteyi sunan Cloudflare, IP adresi ve teknik istek bilgilerini işleyebilir. Gmail ve Cloudflare hizmetlerinde yurt dışında işleme söz konusu olabilir.' + (voice ? ' Sesli girişi seçip ayrıca izin verirseniz sesiniz metne dönüştürülmek üzere Cloudflare’a iletilir. Yazarak da devam edebilirsiniz.' : ''),
     '6698 sayılı Kanun’un 11. maddesi kapsamında verilerinizin işlenip işlenmediğini öğrenebilir, bilgi isteyebilir, işleme amacını ve amaca uygun kullanımı sorgulayabilir, yurt içindeki ve dışındaki alıcıları öğrenebilirsiniz. Eksik veya yanlış verilerin düzeltilmesini, şartları varsa silinmesini veya yok edilmesini ve bu işlemlerin alıcılara bildirilmesini isteyebilirsiniz. Yalnızca otomatik analizle aleyhinize çıkan sonuca itiraz edebilir, hukuka aykırı işleme nedeniyle uğradığınız zararın giderilmesini talep edebilirsiniz.',
-    'İletişim ve başvuru yöntemleri hakkında bilgi için '+CONTACT.email+'. Okuma kutusu pazarlama veya yurt dışına aktarım izni değildir.'
+    'İletişim ve başvuru yöntemleri hakkında bilgi için '+CONTACT.email+'. Talep göndermek pazarlama veya yurt dışına aktarım izni değildir.'
   ] : [
     'Hamdi Photography • المسؤول عن بيانات طلبات التصوير هو Hamdi Hacıali. لم تُؤكَّد بعد شروط نقل البيانات خارج تركيا.',
     'تُضاف الخدمة والاسم والبريد الإلكتروني والموعد والملاحظات الاختيارية إلى مسودة إلكترونية. قد يعالج تطبيق البريد هذه البيانات عند فتح المسودة. تصل الرسالة إلى الاستوديو عبر Gmail عندما ترسلها بنفسك.',
     'الغرض هو الرد على طلبك وتنسيق موعد التصوير. قد تنطبق المادة 5/2-c من القانون 6698 على المعلومات الضرورية المرتبطة مباشرة بإبرام العقد. تجنّب كتابة بيانات الهوية أو الصحة أو الدفع.',
     'قد تعالج Cloudflare عنوان الإنترنت ومعلومات الاتصال التقنية لتشغيل الموقع. قد تعالج Gmail وCloudflare البيانات خارج تركيا.' + (voice ? ' إذا اخترت الإدخال الصوتي ووافقت عليه بشكل منفصل، يُرسل الصوت إلى Cloudflare لتحويله إلى نص. يمكنك المتابعة كتابةً.' : ''),
     'بموجب المادة 11 يمكنك الاستفسار عن معالجة بياناتك والغرض منها ومدى استخدامها لهذا الغرض والجهات التي تلقتها داخل تركيا وخارجها. يمكنك طلب تصحيحها أو حذفها أو إتلافها عند تحقق الشروط وإبلاغ الجهات المستلمة بذلك، والاعتراض على نتيجة تضرّ بك مبنية حصراً على التحليل الآلي، وطلب تعويض عن ضرر المعالجة المخالفة للقانون.',
-    'للاستفسار عن طرق تقديم الطلبات تواصل عبر '+CONTACT.email+'. تأكيد القراءة لا يمنح إذناً بالتسويق أو بنقل البيانات خارج تركيا.'
+    'للاستفسار عن طرق تقديم الطلبات تواصل عبر '+CONTACT.email+'. إرسال الطلب لا يمنح إذناً بالتسويق أو بنقل البيانات خارج تركيا.'
   ];
   for (const line of lines) {
     const paragraph = document.createElement('p');
@@ -472,16 +472,6 @@ function bookingDisclosure(tr, voice) {
     panel.append(paragraph);
   }
   return panel;
-}
-function readingBox(id, tr, notice) {
-  const box = document.createElement('div');
-  box.className = 'kvkk-read';
-  box.id = id;
-  box.innerHTML = '<details><summary></summary><p></p></details><label><input type="checkbox" required><span></span></label>';
-  box.querySelector('summary').textContent = tr ? 'KVKK · Gizlilik bilgisi' : 'KVKK · إشعار الخصوصية';
-  box.querySelector('details').replaceWith(bookingDisclosure(tr, id === 'order-kvkk'));
-  box.querySelector('span').textContent = tr ? 'KVKK gizlilik bilgisini okudum.' : 'قرأت إشعار الخصوصية (KVKK).';
-  return box;
 }
 const orderFields = ['service','name','channel','contact','when'];
 const orderServiceKeys = ['color','graduation','hair','id','portrait'];
@@ -863,7 +853,7 @@ class OrderAssistant {
 
   showStep(play = Boolean(this.stream), { listenImmediately = false } = {}) {
     this.el('pending').hidden = true;
-    this.el('kvkk')?.remove();
+
     const key = orderFields[this.stage];
     this.dialog.querySelectorAll('[data-order-field]').forEach(el=>{ el.hidden = el.dataset.orderField !== key; });
     this.el('skip').hidden = key !== 'when';
@@ -943,7 +933,7 @@ class OrderAssistant {
 
   review() {
     const automatically = false;
-    if (!this.el('kvkk')) this.el('send').before(readingBox('order-kvkk', this.language === 'tr', this.el('data-notice').textContent));
+
     this.automaticSubmission = automatically;
     this.stage = orderFields.length;
     this.cancelRecording();
@@ -1177,10 +1167,6 @@ class OrderAssistant {
 
   async send() {
     if (this.sending || this.stage !== orderFields.length) return;
-    if (!this.el('kvkk')?.querySelector('input')?.checked) {
-      this.el('kvkk')?.querySelector('input')?.reportValidity();
-      return;
-    }
     if (!this.el('form').reportValidity()) {
       this.el('send').hidden = false;
       return;
@@ -1525,8 +1511,8 @@ function setLanguage(next) {
   const disclosure = bookingDisclosure(language === 'tr', false);
   disclosure.id = 'booking-intro-kvkk';
   notice.after(disclosure);
-  document.getElementById('booking-kvkk')?.remove();
-  document.querySelector('#booking-form .review-button')?.before(readingBox('booking-kvkk', language === 'tr', notice.textContent));
+
+
   document.querySelectorAll('[data-t-html]').forEach(el => { el.innerHTML = text(el.dataset.tHtml); });
   document.querySelectorAll('[data-placeholder]').forEach(el => { el.placeholder = text(el.dataset.placeholder); });
   document.querySelectorAll('[data-service-name]').forEach(el => { el.textContent = SERVICES[el.dataset.serviceName][language]; });
@@ -1591,7 +1577,7 @@ form.addEventListener('submit', event => {
     result.errors.forEach(key => $(`#${key}`).setAttribute('aria-invalid', 'true'));
     $(`#${result.errors[0]}`).focus(); return;
   }
-  if (!form.querySelector('#booking-kvkk input')?.reportValidity()) return;
+
   refreshReview(); $('#review-status').textContent = ''; show(review);
 });
 document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => hide(document.getElementById(button.dataset.close))));
