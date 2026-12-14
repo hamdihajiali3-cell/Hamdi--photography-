@@ -445,6 +445,16 @@ const orderCopy = {
     }
   }
 };
+function readingBox(id, tr, notice) {
+  const box = document.createElement('div');
+  box.className = 'kvkk-read';
+  box.id = id;
+  box.innerHTML = '<details><summary></summary><p></p></details><label><input type="checkbox" required><span></span></label>';
+  box.querySelector('summary').textContent = tr ? 'KVKK · Gizlilik bilgisi' : 'KVKK · إشعار الخصوصية';
+  box.querySelector('p').textContent = notice;
+  box.querySelector('span').textContent = tr ? 'KVKK gizlilik bilgisini okudum.' : 'قرأت إشعار الخصوصية (KVKK).';
+  return box;
+}
 const orderFields = ['service','name','channel','contact','when'];
 const orderServiceKeys = ['color','graduation','hair','id','portrait'];
 const orderChannels = ['email'];
@@ -824,6 +834,7 @@ class OrderAssistant {
 
   showStep(play = Boolean(this.stream), { listenImmediately = false } = {}) {
     this.el('pending').hidden = true;
+    this.el('kvkk')?.remove();
     const key = orderFields[this.stage];
     this.dialog.querySelectorAll('[data-order-field]').forEach(el=>{ el.hidden = el.dataset.orderField !== key; });
     this.el('skip').hidden = key !== 'when';
@@ -902,8 +913,8 @@ class OrderAssistant {
   }
 
   review() {
-    const automatically = Boolean(this.field('channel').value !== 'email' && this.stream && this.automaticChannel
-      && this.automaticChannel === this.field('channel').value);
+    const automatically = false;
+    if (!this.el('kvkk')) this.el('send').before(readingBox('order-kvkk', this.language === 'tr', this.el('data-notice').textContent));
     this.automaticSubmission = automatically;
     this.stage = orderFields.length;
     this.cancelRecording();
@@ -1137,6 +1148,10 @@ class OrderAssistant {
 
   async send() {
     if (this.sending || this.stage !== orderFields.length) return;
+    if (!this.el('kvkk')?.querySelector('input')?.checked) {
+      this.el('kvkk')?.querySelector('input')?.reportValidity();
+      return;
+    }
     if (!this.el('form').reportValidity()) {
       this.el('send').hidden = false;
       return;
@@ -1475,7 +1490,10 @@ function setLanguage(next) {
   document.documentElement.lang = language; document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
   document.title = language === 'ar' ? 'نور | Hamdi Photography' : 'Nur | Hamdi Photography';
   document.querySelectorAll('[data-t]').forEach(el => { if (copy[language][el.dataset.t]) el.textContent = text(el.dataset.t); });
-  $('[data-t="formPrivacy"]').textContent = text('formPrivacy')+' '+text('privacyContact');
+  const notice = $('[data-t="formPrivacy"]');
+  notice.textContent = text('formPrivacy')+' '+text('privacyContact');
+  document.getElementById('booking-kvkk')?.remove();
+  document.querySelector('#booking-form .review-button')?.before(readingBox('booking-kvkk', language === 'tr', notice.textContent));
   document.querySelectorAll('[data-t-html]').forEach(el => { el.innerHTML = text(el.dataset.tHtml); });
   document.querySelectorAll('[data-placeholder]').forEach(el => { el.placeholder = text(el.dataset.placeholder); });
   document.querySelectorAll('[data-service-name]').forEach(el => { el.textContent = SERVICES[el.dataset.serviceName][language]; });
@@ -1540,6 +1558,7 @@ form.addEventListener('submit', event => {
     result.errors.forEach(key => $(`#${key}`).setAttribute('aria-invalid', 'true'));
     $(`#${result.errors[0]}`).focus(); return;
   }
+  if (!form.querySelector('#booking-kvkk input')?.reportValidity()) return;
   refreshReview(); $('#review-status').textContent = ''; show(review);
 });
 document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => hide(document.getElementById(button.dataset.close))));
