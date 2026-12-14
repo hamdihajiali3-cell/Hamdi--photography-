@@ -445,7 +445,7 @@ const orderCopy = {
     }
   }
 };
-function bookingDisclosure(tr, voice) {
+function bookingDisclosure(tr, voice, direct = false) {
   const panel = document.createElement('details');
   panel.className = 'kvkk-read';
   const title = document.createElement('summary');
@@ -453,14 +453,14 @@ function bookingDisclosure(tr, voice) {
   panel.append(title);
   const lines = tr ? [
     'Hamdi Photography • Çekim taleplerinde veri sorumlusu Hamdi Hacıali’dir. Yurt dışına veri aktarım koşulları henüz doğrulanmamıştır.',
-    'Hizmet seçiminiz, adınız, e-posta adresiniz ve isteğe bağlı tarih, saat ve notlarınız elektronik ortamda bir e-posta taslağına eklenir. Taslağı açtığınızda posta uygulamanız bu içeriği işleyebilir. Mesajı gönderdiğinizde talebiniz Gmail üzerinden stüdyoya ulaşır.',
+    direct ? 'Gönderdiğiniz ad, e-posta, hizmet, tarih, saat ve notlar Cloudflare ve Google Apps Script üzerinden stüdyonun Gmail adresine iletilir.' : 'Hizmet seçiminiz, adınız, e-posta adresiniz ve isteğe bağlı tarih, saat ve notlarınız elektronik ortamda bir e-posta taslağına eklenir. Taslağı açtığınızda posta uygulamanız bu içeriği işleyebilir. Mesajı gönderdiğinizde talebiniz Gmail üzerinden stüdyoya ulaşır.',
     'Talebinizi yanıtlamak ve çekim zamanını planlamak için sözleşmenin kurulmasıyla doğrudan ilgili ve gerekli bilgiler bakımından Kanun’un 5/2-c maddesi uygulanabilir. Notlara kimlik, sağlık veya ödeme bilgisi eklemeyin.',
     'Siteyi sunan Cloudflare, IP adresi ve teknik istek bilgilerini işleyebilir. Gmail ve Cloudflare hizmetlerinde yurt dışında işleme söz konusu olabilir.' + (voice ? ' Sesli girişi seçip ayrıca izin verirseniz sesiniz metne dönüştürülmek üzere Cloudflare’a iletilir. Yazarak da devam edebilirsiniz.' : ''),
     '6698 sayılı Kanun’un 11. maddesi kapsamında verilerinizin işlenip işlenmediğini öğrenebilir, bilgi isteyebilir, işleme amacını ve amaca uygun kullanımı sorgulayabilir, yurt içindeki ve dışındaki alıcıları öğrenebilirsiniz. Eksik veya yanlış verilerin düzeltilmesini, şartları varsa silinmesini veya yok edilmesini ve bu işlemlerin alıcılara bildirilmesini isteyebilirsiniz. Yalnızca otomatik analizle aleyhinize çıkan sonuca itiraz edebilir, hukuka aykırı işleme nedeniyle uğradığınız zararın giderilmesini talep edebilirsiniz.',
     'İletişim ve başvuru yöntemleri hakkında bilgi için '+CONTACT.email+'. Talep göndermek pazarlama veya yurt dışına aktarım izni değildir.'
   ] : [
     'Hamdi Photography • المسؤول عن بيانات طلبات التصوير هو Hamdi Hacıali. لم تُؤكَّد بعد شروط نقل البيانات خارج تركيا.',
-    'تُضاف الخدمة والاسم والبريد الإلكتروني والموعد والملاحظات الاختيارية إلى مسودة إلكترونية. قد يعالج تطبيق البريد هذه البيانات عند فتح المسودة. تصل الرسالة إلى الاستوديو عبر Gmail عندما ترسلها بنفسك.',
+    direct ? 'عند الإرسال تمرّ بيانات الطلب (الخدمة والاسم والبريد والموعد والملاحظات) عبر Cloudflare وGoogle Apps Script إلى بريد الاستوديو في Gmail.' : 'تُضاف الخدمة والاسم والبريد الإلكتروني والموعد والملاحظات الاختيارية إلى مسودة إلكترونية. قد يعالج تطبيق البريد هذه البيانات عند فتح المسودة. تصل الرسالة إلى الاستوديو عبر Gmail عندما ترسلها بنفسك.',
     'الغرض هو الرد على طلبك وتنسيق موعد التصوير. قد تنطبق المادة 5/2-c من القانون 6698 على المعلومات الضرورية المرتبطة مباشرة بإبرام العقد. تجنّب كتابة بيانات الهوية أو الصحة أو الدفع.',
     'قد تعالج Cloudflare عنوان الإنترنت ومعلومات الاتصال التقنية لتشغيل الموقع. قد تعالج Gmail وCloudflare البيانات خارج تركيا.' + (voice ? ' إذا اخترت الإدخال الصوتي ووافقت عليه بشكل منفصل، يُرسل الصوت إلى Cloudflare لتحويله إلى نص. يمكنك المتابعة كتابةً.' : ''),
     'بموجب المادة 11 يمكنك الاستفسار عن معالجة بياناتك والغرض منها ومدى استخدامها لهذا الغرض والجهات التي تلقتها داخل تركيا وخارجها. يمكنك طلب تصحيحها أو حذفها أو إتلافها عند تحقق الشروط وإبلاغ الجهات المستلمة بذلك، والاعتراض على نتيجة تضرّ بك مبنية حصراً على التحليل الآلي، وطلب تعويض عن ضرر المعالجة المخالفة للقانون.',
@@ -521,17 +521,19 @@ class OrderAssistant {
     try {
       let saved;
       try { saved = JSON.parse(sessionStorage.getItem('hamdi-booking-status-v1') || 'null'); } catch {}
-      if (saved && Number.isFinite(saved.at) && Date.now() >= saved.at && Date.now() - saved.at < 60000
+      if (saved && !saved.direct && Number.isFinite(saved.at) && Date.now() >= saved.at && Date.now() - saved.at < 60000
         && saved.enabled === true && typeof saved.channels?.email === 'boolean') {
+        this.direct = false;
         this.channels = { email: saved.channels.email };
         this.enabled = this.channels.email;
         return this.enabled;
       }
       const {response,result} = await fetchOrder('/api/order/status',5000);
+      this.direct = result.direct === true;
       this.channels = Object.fromEntries(orderChannels.map(key=>[key,result.channels?.[key] === true]));
       this.enabled = response.ok && result.enabled === true && Object.values(this.channels).some(Boolean);
       if (this.enabled) {
-        try { sessionStorage.setItem('hamdi-booking-status-v1', JSON.stringify({ at: Date.now(), enabled: true, channels: this.channels })); } catch {}
+        try { sessionStorage.setItem('hamdi-booking-status-v1', JSON.stringify({ at: Date.now(), enabled: true, direct: this.direct, channels: this.channels })); } catch {}
       }
     } catch {
       this.enabled = false;
@@ -643,7 +645,7 @@ class OrderAssistant {
     const channels = orderChannels.filter(key=>this.channels[key])
       .map(key=>'<option value="'+key+'">'+this.channelLabel(key)+'</option>').join('');
     const privacyCopy = copy[this.language];
-    const emailNotice = this.channels.email ? ' '+privacyCopy.bookingEmailPrivacy : '';
+    const emailNotice = this.direct ? (this.language === 'tr' ? ' Gönder düğmesi talebi Cloudflare ve Google Apps Script üzerinden Gmail’e iletir.' : ' عند الضغط على الإرسال يُرسل الطلب عبر Cloudflare وGoogle Apps Script إلى Gmail مباشرةً.') : this.channels.email ? ' '+privacyCopy.bookingEmailPrivacy : '';
     const bookingPrivacy = privacyCopy.bookingDataPrivacy+emailNotice+' '+privacyCopy.privacyContact;
     const intro = inline ? serviceLabel || '' : typed && serviceLabel ? serviceLabel+' · '+c.typedIntro : c.intro;
     const voiceNoticeText = inline ? c.inlinePrivacy : c.privacy;
@@ -685,7 +687,7 @@ class OrderAssistant {
       '<label data-order-field="notes">'+c.notes+'<textarea name="notes" maxlength="500" rows="2"></textarea></label>',
       '<div class="order-step-tools" id="order-step-tools"><button type="button" class="button primary" id="order-next">'+c.next+'</button>',
       '<button type="button" class="text-link" id="order-skip">'+c.skip+'</button></div>',
-      '<p id="order-pending" hidden>'+c.pending+'</p><button type="submit" class="button primary" id="order-send" hidden>'+(inline ? (this.language === 'tr' ? 'E-posta taslağını hazırla' : 'جهّز مسودة البريد') : c.send)+'</button></form>',
+      '<p id="order-pending" hidden>'+c.pending+'</p><button type="submit" class="button primary" id="order-send" hidden>'+(inline && !this.direct ? (this.language === 'tr' ? 'E-posta taslağını hazırla' : 'جهّز مسودة البريد') : c.send)+'</button></form>',
       '<section id="order-receipt" hidden><h3>'+c.receiptTitle+'</h3><dl id="order-summary"></dl><p>'+c.pending+'</p></section>'
     ].join('');
     this.el('close').onclick = ()=>{ if (!this.sending) this.close(); };
@@ -763,7 +765,7 @@ class OrderAssistant {
       if (event.target === this.field('contact')) event.target.removeAttribute('aria-invalid');
       this.setPhase('idle');
     };
-    this.el('data-notice').after(bookingDisclosure(tr, true));
+    this.el('data-notice').after(bookingDisclosure(tr, true, this.direct));
     this.el('form').onsubmit = event=>{
       event.preventDefault();
       if (this.stage < 5) this.advance();
@@ -1181,7 +1183,7 @@ class OrderAssistant {
     const data = Object.fromEntries(new FormData(this.el('form')));
     data.contact = orderEmail(data.contact);
     Object.assign(data,{language:this.language,confirmed:true});
-    if (data.channel === 'email') {
+    if (data.channel === 'email' && !this.direct) {
       this.stopPrompt();
       const tr = this.language === 'tr';
       const subject = tr ? 'Fotoğraf çekimi talebi' : 'طلب حجز تصوير';
@@ -1508,7 +1510,7 @@ function setLanguage(next) {
   const notice = $('[data-t="formPrivacy"]');
   notice.textContent = text('formPrivacy')+' '+text('privacyContact');
   document.getElementById('booking-intro-kvkk')?.remove();
-  const disclosure = bookingDisclosure(language === 'tr', false);
+  const disclosure = bookingDisclosure(language === 'tr', false, orderAssistant.direct);
   disclosure.id = 'booking-intro-kvkk';
   notice.after(disclosure);
 
