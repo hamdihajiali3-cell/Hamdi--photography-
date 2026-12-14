@@ -57,7 +57,8 @@ export async function handleOrderRequest(request,env,ctx) {
   if(path==='/api/order/status' && request.method==='GET') {
     const channels=orderDeliveryChannels(env);
     const enabled=ready(env)&&Boolean(env.ORDER_GUARD)&&Object.values(channels).some(Boolean);
-    return json({enabled,voice:enabled,channels});
+    const direct=enabled && channels.email && env.ORDER_MAIL_PROVIDER==='google';
+    return json({enabled,voice:enabled,channels,direct});
   }
   if(path==='/api/order/send' && env.ORDER_MAIL_PROVIDER==='mailto') return json({error:'direct-email-only'},410);
   if(request.method!=='POST'||!ORDER_POST_ROUTES.has(path))return json({error:'not-found'},404);
